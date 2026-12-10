@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#3B6D11">
+<title>Zawieszenie Honda CR-V II</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="ikona-192.png"><link rel="apple-touch-icon" href="ikona-192.png">
+<!--
+  Honda CR-V II (RD4–RD9, 2002–2006): animowany demontaż i montaż zawieszenia przedniego i tylnego, lewa strona.
+  Rysunek jest SCHEMATEM POGLĄDOWYM, nie rysunkiem fabrycznym. Kolejność kroków i nazwy części opisują typową procedurę.
+  Miejsca niepotwierdzone w źródłach są oznaczone „⚠ sprawdź w aucie”.
+  Numery części i momenty dokręcania wpisuje użytkownik (zapis w pamięci telefonu, localStorage).
+  Podpowiedzi numerów i momentów pochodzą z wymienionych źródeł i NIE są sprawdzone po VIN ani z instrukcją serwisową Hondy.
+  Działa offline, nic nie wysyła.
+-->
+<style>
+:root{--bg:#e9e7e0;--card:#fbfaf6;--ink:#23231f;--mute:#6b6a63;--line:#dcd9ce;--acc:#3B6D11;--acc-bg:#EAF3DE;--on-acc:#fff;--view:#f3f1ea;--warn-bg:#faeeda;--warn:#633806;--hi:#ff7a00;--lab:#1b1b1b;--halo:#f3f1ea;--stat:#d9d4c5;--statl:#aaa491}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#151514;--card:#232321;--ink:#ecebe5;--mute:#a3a29b;--line:#3a3a36;--acc:#97C459;--acc-bg:#1f3109;--on-acc:#161614;--view:#1b1b1a;--warn-bg:#3a2a10;--warn:#f5d39a;--lab:#f1f0ea;--halo:#1b1b1a;--stat:#3a3833;--statl:#56534a}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent;padding:10px 12px calc(24px + env(safe-area-inset-bottom))}
+button,select,input{font:inherit;color:inherit}
+h1{font-size:19px;margin:2px 0 6px}
+h2{font-size:16px;margin:0 0 6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:0 auto 10px;max-width:1100px}
+.nota{color:var(--mute);font-size:13px;margin:6px 0}
+.ostrz{background:var(--warn-bg);color:var(--warn);border-radius:8px;padding:8px 12px;margin-top:8px;font-size:14px}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 14px;cursor:pointer;min-height:44px}
+.btn.main{background:var(--acc);color:var(--on-acc);border-color:var(--acc);font-weight:600}
+.btn.on{background:var(--acc-bg);border-color:var(--acc);font-weight:600}
+.btn:disabled{opacity:.45}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.zakl{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;width:max-content;max-width:100%}
+.zakl button{border:0;background:var(--card);padding:10px 18px;min-height:44px;cursor:pointer}
+.zakl button.on{background:var(--acc);color:var(--on-acc);font-weight:600}
+select.zad{font-size:16px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);min-height:44px;max-width:100%}
+#widok{position:relative;width:100%;background:var(--view);border:1px solid var(--line);border-radius:10px;overflow:hidden;touch-action:pan-y}
+#widok svg{display:block;width:100%;height:auto;max-height:78vh}
+.pasek{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:8px 0 4px}
+.pasek i{display:block;height:100%;background:var(--acc);width:0;transition:width .5s}
+.krok h3{margin:4px 0 4px;font-size:17px}
+.krok .kier{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--acc)}
+.krok ol{margin:6px 0 6px;padding-left:22px}
+.krok li{margin:3px 0}
+.nar{font-size:14px;margin:6px 0}
+.mom{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:6px 0;font-size:14px}
+.mom input,.tabcz input{font-size:16px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:120px}
+.podp{font-size:12px;color:var(--mute)}
+.lista{margin:6px 0 0;padding:0;list-style:none;max-height:260px;overflow:auto;border-top:1px solid var(--line)}
+.lista li{padding:7px 6px;border-bottom:1px solid var(--line);cursor:pointer;display:flex;gap:8px;font-size:14px}
+.lista li .nr{color:var(--mute);min-width:22px;text-align:right;font-variant-numeric:tabular-nums}
+.lista li.zrob{color:var(--mute)}
+.lista li.zrob .nr::after{content:" ✓";color:var(--acc)}
+.lista li.teraz{background:var(--acc-bg);font-weight:600}
+.tabcz{width:100%;border-collapse:collapse;font-size:14px}
+.tabcz td,.tabcz th{padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}
+.tabcz th{font-size:12px;color:var(--mute);font-weight:500}
+.tabcz input{width:100%;min-width:130px}
+.tabcz tr.wyb{background:var(--acc-bg)}
+.hid{display:none!important}
+#info{position:fixed;left:0;right:0;bottom:0;max-height:62vh;overflow:auto;background:var(--card);border-top:2px solid var(--acc);border-radius:16px 16px 0 0;padding:14px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -6px 24px rgba(0,0,0,.25);z-index:20;transform:translateY(105%);transition:transform .3s}
+#info.pok{transform:none}
+#info .zamk{position:absolute;right:10px;top:8px}
+#info label{display:block;font-size:13px;color:var(--mute);margin-top:8px}
+#info input,#info textarea{width:100%;font-size:16px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+/* rysunek */
+svg .stal{fill:url(#gStal);stroke:#3a4048;stroke-width:1}
+svg .stalc{fill:url(#gStalC);stroke:#2c3138;stroke-width:1}
+svg .zeliwo{fill:url(#gZel);stroke:#2b2b2b;stroke-width:1}
+svg .guma{fill:#2a2c2e;stroke:#0d0d0d;stroke-width:.8}
+svg .gumaj{fill:#4a4d50;stroke:#151515;stroke-width:.8}
+svg .sprp{fill:none;stroke:url(#gSpr);stroke-width:7;stroke-linecap:round}
+svg .sprt{fill:none;stroke:#1c3f6b;stroke-width:5.5;stroke-linecap:round}
+svg .ham{fill:url(#gHam);stroke:#5a1810;stroke-width:1}
+svg .tarcza{fill:url(#gTar);stroke:#4a4f55;stroke-width:1}
+svg .naped{fill:url(#gNap);stroke:#5b4510;stroke-width:1}
+svg .nakr{fill:#e6e2d6;stroke:#45453f;stroke-width:1}
+svg .otw{fill:#77746a}
+svg .gw{stroke:#6a6a62;stroke-width:.7}
+svg .opona{fill:#2b2c2d;stroke:#0e0e0e;stroke-width:1}
+svg .bieznik{stroke:#575a5c;stroke-width:2}
+svg .felga{fill:url(#gFel);stroke:#565b61;stroke-width:1}
+svg .amor{fill:url(#gAmo);stroke:#1d2125;stroke-width:1}
+svg .chrom{fill:url(#gChr);stroke:#6d7176;stroke-width:.8}
+svg .waz{fill:none;stroke:#151515;stroke-width:3.4;stroke-linecap:round}
+svg .kabel{fill:none;stroke:#2f56b0;stroke-width:1.6;stroke-linecap:round}
+svg .zawl{fill:none;stroke:#b8862b;stroke-width:1.5}
+svg .linia{fill:none;stroke:#3a4048;stroke-width:.8}
+svg .kul{fill:#c8ccd1;stroke:#555;stroke-width:.6}
+svg .stat{fill:var(--stat);stroke:var(--statl);stroke-width:1}
+svg .stattx{font:600 10px system-ui,sans-serif;fill:var(--mute)}
+svg .ukryte{fill:none;stroke:#5b6168;stroke-width:1.2;stroke-dasharray:4 3}
+svg .cz{transition:transform 1s cubic-bezier(.45,.05,.2,1),opacity .7s;cursor:pointer}
+svg .cz.zdj{opacity:.3}
+svg.ukryj .cz.zdj{opacity:0;pointer-events:none}
+svg .cz.akt{opacity:1!important}
+svg .cz.akt>.ksz{filter:url(#fHi)}
+svg .cz.wyb>.ksz{filter:url(#fWyb)}
+svg .etyk{display:none;pointer-events:none}
+svg .etyk text{font:600 11px system-ui,sans-serif;fill:var(--lab);paint-order:stroke;stroke:var(--halo);stroke-width:3.5px;stroke-linejoin:round}
+svg .etyk line{stroke:var(--hi);stroke-width:1.3}
+svg .etyk circle{fill:var(--hi)}
+svg .cz.akt .etyk,svg .cz.wyb .etyk,svg.wszpod .cz:not(.zdj) .etyk{display:inline}
+@media (prefers-reduced-motion:reduce){svg .cz{transition:none}}
+</style></head>
+<body>
+
+<div class="card">
+  <h1>Zawieszenie Honda CR-V II (2002–2006)</h1>
+  <p class="nota">Lewa strona auta. Rozbieraj i składaj krok po kroku. Dotknij części, żeby zobaczyć jej opis i wpisać numer. <span id="wersja" style="white-space:nowrap"></span></p>
+  <div class="ostrz"><b>Schemat poglądowy, nie rysunek fabryczny.</b> Kształty i proporcje są uproszczone. Kroki oznaczone „⚠ sprawdź w aucie” nie są potwierdzone w źródłach. Numery części sprawdzaj w katalogu po numerze VIN, a momenty dokręcania w instrukcji serwisowej.</div>
+</div>
+
+<div class="card">
+  <div class="row">
+    <div class="zakl"><button id="osP" class="on">Przód</button><button id="osT">Tył</button></div>
+    <select id="zadanie" class="zad" aria-label="Zadanie"></select>
+  </div>
+  <div class="row" style="margin-top:8px">
+    <button class="btn" id="b4wd">Napęd 4×4: tak</button>
+    <button class="btn" id="bPod">Podpisy: bieżące</button>
+    <button class="btn" id="bUkr">Zdjęte części: przyciemnione</button>
+  </div>
+</div>
+
+<div class="card" style="padding:8px">
+  <div id="widok"></div>
+  <div class="pasek"><i id="pasek"></i></div>
+  <div class="row" style="justify-content:space-between">
+    <button class="btn" id="bZloz">◀ Złóż krok</button>
+    <span id="licznik" class="nota" style="margin:0"></span>
+    <button class="btn main" id="bRozb">Rozbierz krok ▶</button>
+  </div>
+  <div class="row" style="margin-top:8px;justify-content:center">
+    <button class="btn" id="bPocz">⏮ Złożone</button>
+    <button class="btn" id="bAuto">▶ Odtwórz</button>
+    <button class="btn" id="bKon">Rozebrane ⏭</button>
+  </div>
+</div>
+
+<div class="card krok" id="krok"></div>
+
+<div class="card">
+  <h2>Kroki tego zadania</h2>
+  <ul class="lista" id="lista"></ul>
+</div>
+
+<div class="card">
+  <h2>Części i numery</h2>
+  <p class="nota">Numer wpisany tutaj zostaje w pamięci telefonu. Podpowiedź pod polem pochodzi ze sklepu internetowego i nie jest sprawdzona po VIN. Uwaga: auta z Europy z VIN zaczynającym się od SHS były produkowane w Wielkiej Brytanii i niektóre zamienniki do nich nie pasują.</p>
+  <div style="overflow-x:auto"><table class="tabcz" id="tabcz"></table></div>
+  <div class="row" style="margin-top:8px"><button class="btn" id="bKopiuj">Kopiuj listę części</button><span id="kopInfo" class="nota"></span></div>
+</div>
+
+<div class="card">
+  <h2>Źródła</h2>
+  <ul class="nota" style="padding-left:18px">
+    <li>Haynes, „2001–2010 Honda Civic and 2002–2011 CR-V front strut removal and installation” oraz „… drive axle replacement” (haynes.com). Strony nie zostały otwarte w całości, użyto fragmentów z wyszukiwarki.</li>
+    <li>Cox Motor Parts, „2002–2006 Honda CR-V Suspension Parts” (coxmotorparts.co.uk): osobny amortyzator i sprężyna z tyłu.</li>
+    <li>Katalogi części Hondy dostępne w sieci (hondapartsnow.com, estore.honda.com, amayama.com): wahacz górny, wahacz wzdłużny, łącznik stabilizatora.</li>
+  </ul>
+  <p class="nota">Wszystko, czego nie ma w tych źródłach, jest oznaczone „⚠ sprawdź w aucie”.</p>
+</div>
+
+<div id="info"><button class="btn zamk" id="bZamk">✕</button><div id="infoTresc"></div></div>
+
+<script>
+'use strict';
+const WERSJA='wersja 1';
+document.getElementById('wersja').textContent='· '+WERSJA;
+
+/* ---------- pomocnicze do rysowania ---------- */
+const f=n=>(+n).toFixed(1);
+function hex(x,y,r,kl='nakr'){let p=[];for(let i=0;i<6;i++){const a=i*Math.PI/3;p.push(f(x+r*Math.cos(a))+','+f(y+r*Math.sin(a)));}
+  return `<polygon class="${kl}" points="${p.join(' ')}"/><circle class="otw" cx="${x}" cy="${y}" r="${f(r*.42)}"/>`;}
+// nakrętka / łeb śruby z boku (prostokąt z fazami)
+function nakrB(x,y,w,h,kl='nakr'){return `<rect class="${kl}" x="${x}" y="${y}" width="${w}" height="${h}" rx="1.2"/><line class="linia" x1="${x}" y1="${f(y+h/3)}" x2="${x+w}" y2="${f(y+h/3)}"/><line class="linia" x1="${x}" y1="${f(y+2*h/3)}" x2="${x+w}" y2="${f(y+2*h/3)}"/>`;}
+// śruba pozioma: łeb przy x1, gwint do x2, nakrętka przy x2
+function srubaPoz(x1,x2,y,d=5,nak=true){let s=nakrB(x1,y-d,d*1.2,d*2);s+=`<rect class="stal" x="${f(x1+d*1.2)}" y="${f(y-d*.45)}" width="${f(x2-x1-d*1.2)}" height="${f(d*.9)}"/>`;
+  for(let x=x2-d*3;x<x2;x+=2.2)s+=`<line class="gw" x1="${f(x)}" y1="${f(y-d*.45)}" x2="${f(x+1.2)}" y2="${f(y+d*.45)}"/>`;
+  if(nak)s+=nakrB(x2-d*2.6,y-d*.95,d*1.3,d*1.9);return s;}
+// śruba pionowa: łeb u góry y1
+function srubaPion(x,y1,y2,d=5){let s=`<rect class="stal" x="${f(x-d*.45)}" y="${y1}" width="${f(d*.9)}" height="${y2-y1}"/>`;
+  for(let y=y1+d*1.3;y<y2;y+=2.2)s+=`<line class="gw" x1="${f(x-d*.45)}" y1="${f(y)}" x2="${f(x+d*.45)}" y2="${f(y+1.2)}"/>`;
+  return s+`<rect class="nakr" x="${f(x-d)}" y="${f(y1-d*1.1)}" width="${f(d*2)}" height="${f(d*1.2)}" rx="1"/>`;}
+// tuleja metalowo-gumowa widziana od czoła
+function tuleja(x,y,r){return `<circle class="stalc" cx="${x}" cy="${y}" r="${r}"/><circle class="guma" cx="${x}" cy="${y}" r="${f(r*.78)}"/><circle class="chrom" cx="${x}" cy="${y}" r="${f(r*.4)}"/>`;}
+// sprężyna śrubowa: tył cieńszy i ciemniejszy, przód grubszy
+function sprezyna(cx,w,y1,y2,n){const h=(y2-y1)/n,L=cx-w/2,R=cx+w/2;let t='',p='';
+  for(let i=0;i<n;i++){const y=y1+i*h;t+=`M${f(R)},${f(y+h/2)} L${f(L)},${f(y+h)} `;p+=`M${f(L)},${f(y)} Q${f(cx)},${f(y+h*.38)} ${f(R)},${f(y+h/2)} `;}
+  return `<path class="sprt" d="${t}"/><path class="sprp" d="${p}"/>`;}
+// osłona harmonijkowa (przegub, odbój)
+function harmonijka(x1,x2,yc,h1,h2,n,kl='guma',pion=false){let s='';const dl=(x2-x1)/n;
+  for(let i=0;i<n;i++){const hh=h1+(h2-h1)*(i+.5)/n,a=x1+i*dl;
+    s+=pion?`<rect class="${kl}" x="${f(yc-hh/2)}" y="${f(a)}" width="${f(hh)}" height="${f(dl*.92)}" rx="${f(dl*.45)}"/>`
+           :`<rect class="${kl}" x="${f(a)}" y="${f(yc-hh/2)}" width="${f(dl*.92)}" height="${f(hh)}" rx="${f(dl*.45)}"/>`;}
+  return s;}
+function zawleczka(x,y){return `<path class="zawl" d="M${x-6},${y} h12 M${x+6},${y} q4,0 4,4"/>`;}
+function napis(x,y,t,anchor='start'){return `<text class="stattx" x="${x}" y="${y}" text-anchor="${anchor}">${t}</text>`;}
+
+/* ---------- elementy wspólne: koło, hamulec, piasta (przód i tył) ---------- */
+function rysKolo(){let s=`<rect class="opona" x="360" y="214" width="76" height="262" rx="26"/>`;
+  for(let y=232;y<462;y+=9)s+=`<line class="bieznik" x1="426" y1="${y}" x2="436" y2="${y+4}"/>`;
+  s+=`<path class="opona" d="M360,240 q-6,105 0,210" style="fill:none;stroke:#3d3f41;stroke-width:2"/>`;
+  s+=`<rect class="felga" x="356" y="262" width="40" height="166" rx="7"/><rect class="felga" x="356" y="300" width="12" height="90" rx="2"/>`;
+  s+=`<line class="linia" x1="356" y1="276" x2="396" y2="276"/><line class="linia" x1="356" y1="414" x2="396" y2="414"/>`;
+  return s;}
+function rysZacisk(){return `<path class="ham" d="M327,254 h32 a6,6 0 0 1 6,6 v40 a6,6 0 0 1 -6,6 h-32 z"/>
+  <rect class="ham" x="352" y="262" width="11" height="36" rx="4"/><rect class="chrom" x="329" y="268" width="7" height="24" rx="2"/>
+  ${hex(331,251,3.2)}<rect class="stal" x="318" y="260" width="10" height="5"/><rect class="stal" x="318" y="294" width="10" height="5"/>
+  ${nakrB(314,258,5,9)}${nakrB(314,292,5,9)}`;}
+function rysTarcza(){let s=`<rect class="tarcza" x="338" y="246" width="5" height="208" rx="1.5"/><rect class="tarcza" x="347" y="246" width="5" height="208" rx="1.5"/>`;
+  for(let y=250;y<452;y+=7)s+=`<rect x="343" y="${y}" width="4" height="4" fill="#7a7e84"/>`;
+  s+=`<rect class="tarcza" x="334" y="304" width="5" height="82" rx="1"/>`;
+  return s;}
+function rysPiasta(){return `<rect class="stalc" x="324" y="300" width="10" height="90" rx="2"/><rect class="stal" x="312" y="334" width="14" height="22" rx="2"/>
+  <rect class="stal" x="334" y="314" width="22" height="4"/><rect class="stal" x="334" y="372" width="22" height="4"/>`;}
+function rysLozysko(){let s=`<rect class="stalc" x="296" y="326" width="20" height="38" rx="2"/><rect class="chrom" x="299" y="329" width="14" height="32"/>`;
+  for(const y of [333,341,349,357])s+=`<circle class="kul" cx="306" cy="${y}" r="2.6"/>`;return s;}
+function rysPierscien(){return `<rect class="stalc" x="292" y="324" width="4" height="42" rx="1"/><circle class="stal" cx="294" cy="322" r="2.5"/>`;}
+function rysNakPolosi(){return `${nakrB(353,337,9,16)}<path class="linia" d="M362,340 l3,2 v6 l-3,2"/>`;}
+
+/* ---------- PRZÓD ---------- */
+const PRZOD={
+  nazwa:'Przód',
+  wys:600,
+  tlo:`<path class="stat" d="M150,40 H400 V54 H306 L298,62 H238 L230,54 H150 Z"/>${napis(156,34,'nadwozie – kielich kolumny (komora silnika)')}
+    <rect class="stat" x="10" y="398" width="104" height="52" rx="8"/>${napis(18,444,'sanki (rama pomocnicza)')}
+    <rect class="stat" x="0" y="300" width="40" height="72" rx="5"/>${napis(3,295,'skrzynia')}
+    <rect class="stat" x="0" y="380" width="30" height="16" rx="3"/>
+    <rect class="stal" x="26" y="385" width="172" height="7" rx="2"/>${napis(36,380,'drążek kierowniczy')}
+    <rect class="stat" x="40" y="452" width="22" height="22" rx="4"/>`,
+  czesci:{
+    kolo:{n:'Koło (opona z felgą)',d:'Mocowane nakrętkami do śrub piasty.',lab:[396,230,300,206],g:rysKolo},
+    nakPol:{n:'Nakrętka półosi (piasty)',d:'Duża nakrętka z kołnierzem zakuwanym w rowek czopa półosi. Hamuje się nią luz łożyska.',lab:[358,345,372,320],
+      uw:'Haynes podaje, że Honda zaleca nową nakrętkę przy każdym odkręceniu.',g:rysNakPolosi},
+    zacisk:{n:'Zacisk hamulcowy z jarzmem',d:'Zacisk pływający z jednym tłoczkiem. Jarzmo przykręcone dwiema śrubami do zwrotnicy.',lab:[348,256,372,232],g:rysZacisk},
+    tarcza:{n:'Tarcza hamulcowa (wentylowana)',d:'Nasunięta na śruby piasty. Zwykle trzymana dwoma wkrętami krzyżakowymi.',lab:[352,430,372,470],uw:'Liczba wkrętów mocujących tarczę: ⚠ sprawdź w aucie.',g:rysTarcza},
+    przewod:{n:'Przewód hamulcowy i czujnik ABS ze wspornikiem',d:'Elastyczny przewód hamulcowy i przewód czujnika ABS przypięte wspornikiem do amortyzatora. Czujnik ABS siedzi w zwrotnicy.',lab:[290,234,302,212],
+      g:()=>`<path class="waz" d="M296,233 C326,232 338,236 344,254"/><path class="kabel" d="M291,242 C304,276 298,318 302,334"/>
+        <rect class="stal" x="282" y="226" width="14" height="14" rx="2"/>${hex(289,233,3.4)}<rect class="gumaj" x="299" y="333" width="8" height="12" rx="2"/>`},
+    lacznik:{n:'Łącznik stabilizatora',d:'Krótki łącznik z dwoma przegubami kulowymi. Łączy stabilizator z zawieszeniem.',lab:[205,447,140,500],
+      uw:'Haynes pisze, że w CR-V do 2006 r. łącznik NIE jest przy kolumnie (od 2007 r. jest). Miejsce mocowania górnego końca: ⚠ sprawdź w aucie. Narysowano go na wahaczu.',
+      g:()=>`<rect class="stal" x="202" y="437" width="6" height="26" rx="2"/><circle class="stalc" cx="205" cy="440" r="5.5"/><circle class="stalc" cx="205" cy="462" r="5.5"/>
+        ${harmonijka(434,446,205,9,9,2,'guma',true)}${hex(205,433,3.6)}${hex(205,470,3.6)}`},
+    koncowka:{n:'Końcówka drążka kierowniczego',d:'Przegub kulowy na końcu drążka. Sworzeń wchodzi w ramię zwrotnicy i jest skręcony nakrętką koronową z zawleczką.',lab:[226,389,150,412],
+      g:()=>`<rect class="stal" x="194" y="384" width="56" height="9" rx="2"/>${nakrB(200,382,7,13)}
+        <ellipse class="stalc" cx="258" cy="389" rx="13" ry="9"/><rect class="guma" x="252" y="372" width="12" height="9" rx="3"/>
+        <rect class="stal" x="256" y="360" width="4" height="16"/>${nakrB(252,356,12,7)}${zawleczka(258,353)}`},
+    nakSworz:{n:'Nakrętka koronowa sworznia wahacza',d:'Trzyma sworzeń kulisty zwrotnicy w wahaczu dolnym. Zabezpieczona zawleczką.',lab:[300,446,330,498],
+      g:()=>`${nakrB(293,440,14,8)}${zawleczka(300,452)}`},
+    sruby:{n:'Śruby mocowania amortyzatora do zwrotnicy (2 szt.)',d:'Dwie śruby z nakrętkami łączą widełki amortyzatora ze zwrotnicą.',lab:[248,308,180,300],
+      uw:'Haynes: śruby po zdjęciu nakrętek wybija się młotkiem i przebijakiem. Jeśli w aucie są śruby mimośrodowe do regulacji pochylenia, zaznacz ich położenie.',
+      g:()=>srubaPoz(240,298,298,4.6)+srubaPoz(240,298,320,4.6)},
+    zwrotnica:{n:'Zwrotnica',d:'Odlew, w którym siedzi łożysko piasty. Ma ucho do amortyzatora, ramię dla końcówki drążka, sworzeń wahacza i gniazdo czujnika ABS.',lab:[300,400,334,520],
+      g:()=>`<path class="zeliwo" d="M258,290 H282 V324 L314,330 L318,396 L304,416 L284,416 L274,396 L272,384 L246,384 L246,370 L272,370 L274,340 L258,326 Z"/>
+        <circle class="otw" cx="270" cy="298" r="2.6"/><circle class="otw" cx="270" cy="320" r="2.6"/>
+        <ellipse class="stalc" cx="300" cy="418" rx="11" ry="6"/><rect class="stal" x="297" y="418" width="6" height="26"/><rect class="guma" x="291" y="414" width="18" height="8" rx="3"/>`},
+    piasta:{n:'Piasta koła',d:'Wciśnięta w łożysko. Ma kołnierz ze śrubami koła i wielowypust dla półosi.',lab:[330,378,376,500],par:'zwrotnica',g:rysPiasta},
+    lozysko:{n:'Łożysko piasty',d:'Łożysko dwurzędowe wciśnięte w zwrotnicę. Wymiana wymaga prasy.',lab:[306,360,380,536],par:'zwrotnica',
+      uw:'Typ i sposób osadzenia łożyska: ⚠ sprawdź w aucie lub w instrukcji serwisowej.',g:rysLozysko},
+    pierscien:{n:'Pierścień osadczy łożyska',d:'Zabezpiecza łożysko w zwrotnicy.',lab:[294,322,250,560],par:'zwrotnica',uw:'⚠ sprawdź w aucie.',g:rysPierscien},
+    polos:{n:'Półoś napędowa z przegubami',d:'Przegub wewnętrzny w skrzyni, przegub zewnętrzny w piaście. Na obu przegubach gumowe osłony.',lab:[160,345,110,330],
+      g:()=>`<rect class="naped" x="38" y="332" width="40" height="28" rx="8"/>${harmonijka(78,112,346,24,14,6)}
+        <rect class="stal" x="110" y="341" width="128" height="10" rx="3"/>${harmonijka(236,270,346,14,26,6)}
+        <rect class="naped" x="268" y="331" width="18" height="30" rx="7"/><rect class="naped" x="284" y="340" width="70" height="12" rx="2"/>`},
+    nakGorne:{n:'Nakrętki górnego mocowania kolumny',d:'Nakrętki kołnierzowe dostępne w komorze silnika, na kielichu.',lab:[292,30,320,20],
+      uw:'Liczba nakrętek: zwykle 3 (na rysunku widać 2). ⚠ sprawdź w aucie.',
+      g:()=>nakrB(236,28,12,10)+nakrB(288,28,12,10)},
+    mocGorne:{n:'Górne mocowanie kolumny (poduszka)',d:'Gumowo-metalowa poduszka przykręcona do kielicha. Przez nią przechodzi tłoczysko.',lab:[234,58,150,72],par:'amort',
+      g:()=>`<path class="gumaj" d="M226,56 h84 l-8,12 h-68 z"/><rect class="stalc" x="230" y="54" width="76" height="5" rx="2"/>
+        <rect class="stal" x="239" y="40" width="4" height="15"/><rect class="stal" x="293" y="40" width="4" height="15"/>`},
+    nakTlocz:{n:'Nakrętka tłoczyska',d:'Trzyma amortyzator w górnym mocowaniu. Odkręcać tylko przy ściśniętej sprężynie.',lab:[268,40,200,20],par:'amort',
+      g:()=>nakrB(262,36,12,9)},
+    gniazdo:{n:'Górne gniazdo sprężyny z podkładką',d:'Talerz, o który opiera się górny koniec sprężyny.',lab:[230,72,140,94],par:'amort',
+      g:()=>`<rect class="stalc" x="232" y="68" width="72" height="7" rx="2"/><rect class="guma" x="236" y="75" width="64" height="4" rx="1"/>`},
+    sprezyna:{n:'Sprężyna śrubowa przednia',d:'Opiera się na dolnym talerzu amortyzatora i na górnym gnieździe.',lab:[300,130,330,110],par:'amort',
+      g:()=>sprezyna(268,70,80,194,6)},
+    oslona:{n:'Osłona i odbój amortyzatora',d:'Harmonijkowa osłona tłoczyska i gumowy odbój (dobój) ograniczający ugięcie.',lab:[262,120,170,150],par:'amort',
+      g:()=>harmonijka(84,150,268,18,22,9,'gumaj',true)+`<rect class="guma" x="258" y="84" width="20" height="16" rx="5"/>`},
+    amort:{n:'Amortyzator (wkład kolumny)',d:'Kolumna MacPhersona: amortyzator z dolnym talerzem sprężyny i widełkami do zwrotnicy.',lab:[282,250,320,168],
+      g:()=>`<rect class="chrom" x="266" y="48" width="4" height="116"/><rect class="amor" x="254" y="158" width="28" height="134" rx="4"/>
+        <rect class="stalc" x="232" y="192" width="72" height="7" rx="2"/><rect class="stalc" x="250" y="286" width="36" height="44" rx="3"/>
+        <rect x="258" y="292" width="20" height="36" fill="var(--view)"/>`},
+    wahacz:{n:'Wahacz dolny',d:'Wahacz w kształcie litery L. Przednia tuleja na śrubie w sankach, tylna tuleja we wsporniku przykręconym do sanek. Na zewnętrznym końcu sworzeń zwrotnicy.',lab:[180,426,140,410],
+      uw:'Tylnej tulei i jej wspornika nie widać na tym widoku (leżą za rysunkiem).',
+      g:()=>`<path class="stal" d="M80,418 L300,416 L312,424 L300,434 L80,436 Z"/>${tuleja(82,427,11)}<circle class="otw" cx="300" cy="425" r="4"/>`},
+    srubaWah:{n:'Śruba przedniej tulei wahacza',d:'Długa śruba przechodząca przez tuleję wahacza i wspornik sanek.',lab:[82,427,30,474],g:()=>hex(82,427,4.5)},
+    stab:{n:'Stabilizator',d:'Drążek skrętny łączący lewe i prawe koło, w gumowych tulejach z obejmami na sankach.',lab:[120,466,70,500],
+      g:()=>`<rect class="stal" x="4" y="459" width="200" height="8" rx="4"/><rect class="guma" x="42" y="455" width="18" height="16" rx="3"/>`},
+  },
+  kroki:[
+    {id:'kolo',t:'Zdjęcie koła',cz:['kolo'],mv:{kolo:[72,0]},
+      d:['Na kołach, przy aucie stojącym na ziemi, poluzuj nakrętki koła. Jeśli będziesz zdejmować półoś lub piastę, poluzuj też nakrętkę półosi.','Podnieś auto i postaw na kobyłkach pod progiem lub ramą. Nie pracuj pod autem na samym podnośniku.','Odkręć nakrętki i zdejmij koło.'],
+      m:['Załóż koło i wkręć nakrętki ręcznie.','Opuść auto na ziemię.','Dokręć nakrętki na krzyż kluczem dynamometrycznym.'],
+      nar:'klucz do kół, podnośnik, kobyłki, klucz dynamometryczny',mom:[{k:'nak_kola',n:'Nakrętki koła',h:'Wartość w instrukcji obsługi auta, rozdział o wymianie koła.'}]},
+    {id:'nakPol',t:'Odkręcenie nakrętki półosi',cz:['nakPol'],mv:{nakPol:[40,-112]},
+      d:['Odegnij zakucie kołnierza nakrętki przecinakiem lub wybijakiem, nie uszkadzając gwintu.','Odkręć nakrętkę. Najłatwiej robić to na kołach, z wciśniętym hamulcem.'],
+      m:['Załóż NOWĄ nakrętkę.','Dokręć ją momentem z instrukcji, najlepiej na kołach.','Zakuj kołnierz nakrętki w rowek czopa.'],
+      nar:'nasadka udarowa 36 mm (⚠ sprawdź rozmiar), długie pokrętło, przecinak',mom:[{k:'nak_polosi',n:'Nakrętka półosi',h:'Haynes, CR-V 2002–2006: 181 ft-lb = 245 Nm. Niesprawdzone z instrukcją Hondy.'}]},
+    {id:'zacisk',t:'Zdjęcie zacisku hamulcowego',cz:['zacisk'],mv:{zacisk:[34,-130]},
+      d:['Odkręć dwie śruby jarzma zacisku od zwrotnicy.','Zdejmij zacisk razem z jarzmem i podwieś go na drucie. Nie zostawiaj go wiszącego na przewodzie i nie naciskaj pedału hamulca.'],
+      m:['Załóż zacisk z jarzmem na tarczę.','Wkręć śruby jarzma i dokręć momentem.','Kilka razy naciśnij pedał hamulca, zanim ruszysz.'],
+      nar:'klucz nasadowy, drut do podwieszenia',mom:[{k:'sr_jarzma',n:'Śruby jarzma zacisku',h:''}]},
+    {id:'tarcza',t:'Zdjęcie tarczy hamulcowej',cz:['tarcza'],mv:{tarcza:[56,0]},
+      d:['Wykręć wkręty mocujące tarczę do piasty.','Zdejmij tarczę. Gdy zapieczona, wkręć dwie śruby w otwory gwintowane tarczy, jeśli je ma.'],
+      m:['Oczyść powierzchnię styku piasty i tarczy z rdzy.','Nasuń tarczę i wkręć wkręty mocujące.'],
+      nar:'wkrętak udarowy, szczotka druciana',unc:'Liczba wkrętów i obecność otworów do wyciskania: ⚠ sprawdź w aucie.'},
+    {id:'przewod',t:'Odpięcie przewodu hamulcowego i czujnika ABS',cz:['przewod'],mv:{przewod:[44,-66]},
+      d:['Odkręć wspornik przewodu hamulcowego od amortyzatora.','Odepnij przewód czujnika ABS z uchwytów. Przy zdejmowaniu zwrotnicy wykręć też czujnik ABS ze zwrotnicy.'],
+      m:['Wkręć czujnik ABS i przypnij jego przewód w uchwytach, bez skręcania.','Przykręć wspornik przewodu hamulcowego do amortyzatora. Przewód nie może być skręcony.'],
+      nar:'klucz płaski lub nasadowy',mom:[{k:'wsp_przewodu',n:'Śruba wspornika przewodu',h:''}]},
+    {id:'lacznik',t:'Odkręcenie łącznika stabilizatora',cz:['lacznik'],mv:{lacznik:[-44,48]},
+      d:['Odkręć nakrętki łącznika. Kontruj trzpień przegubu kluczem imbusowym lub płaskim, żeby się nie obracał.','Wyjmij łącznik.'],
+      m:['Załóż łącznik i wkręć nakrętki.','Dokręć je dopiero, gdy zawieszenie jest obciążone albo podniesione do pozycji jazdy.'],
+      nar:'klucz płaski, klucz imbusowy lub torx do kontry',unc:'Górny koniec łącznika w CR-V 2002–2006: ⚠ sprawdź w aucie, czy idzie do wahacza.',
+      mom:[{k:'nak_lacznika',n:'Nakrętki łącznika stabilizatora',h:''}]},
+    {id:'koncowka',t:'Odłączenie końcówki drążka kierowniczego',cz:['koncowka'],mv:{koncowka:[-44,22]},
+      d:['Wyjmij zawleczkę i odkręć nakrętkę koronową sworznia.','Wybij sworzeń z ramienia zwrotnicy ściągaczem do przegubów. Nie bij młotkiem w gwint.'],
+      m:['Wsuń sworzeń w ramię zwrotnicy.','Dokręć nakrętkę koronową i dokręć dalej do najbliższego otworu na zawleczkę. Nigdy nie luzuj, żeby trafić w otwór.','Załóż nową zawleczkę.','Po pracy sprawdź zbieżność kół.'],
+      nar:'ściągacz do przegubów kulowych, klucz, nowa zawleczka',mom:[{k:'nak_koncowki',n:'Nakrętka koronowa końcówki drążka',h:''}],
+      unc:'Haynes: w CR-V do 2006 r. odłącza się końcówkę drążka przy wyjmowaniu kolumny.'},
+    {id:'sworzen',t:'Rozłączenie sworznia wahacza dolnego',cz:['nakSworz'],mv:{nakSworz:[34,52],wahacz:[0,0,6,82,427]},
+      d:['Wyjmij zawleczkę i odkręć nakrętkę koronową sworznia.','Wyciśnij sworzeń z wahacza ściągaczem do sworzni.','Opuść wahacz.'],
+      m:['Wsuń sworzeń w wahacz.','Dokręć nakrętkę koronową momentem i dalej do najbliższego otworu na zawleczkę.','Załóż nową zawleczkę.'],
+      nar:'ściągacz do sworzni (Honda 07MAC-SL0A102, 32 mm, lub zamiennik), nowa zawleczka',
+      mom:[{k:'nak_sworznia',n:'Nakrętka koronowa sworznia',h:'Haynes: 43–51 ft-lb = 59–69 Nm. Niesprawdzone z instrukcją Hondy.'}]},
+    {id:'polos',t:'Wyjęcie półosi',cz:['polos'],mv:{polos:[-10,166]},
+      d:['Odciągnij zwrotnicę na zewnątrz i wysuń czop półosi z piasty. Gdy siedzi mocno, użyj ściągacza lub plastikowego młotka na koniec czopa.','Podważ przegub wewnętrzny łyżką i wyjmij półoś ze skrzyni. Ciągnij za przegub, nie za wał.','Podstaw miskę na olej ze skrzyni.'],
+      m:['Załóż NOWY pierścień zabezpieczający na końcówkę przegubu wewnętrznego.','Wsuń półoś w skrzynię do zatrzaśnięcia pierścienia.','Wsuń czop w piastę.','Uzupełnij olej w skrzyni.'],
+      nar:'łyżka do opon lub dźwignia, miska na olej, nowy pierścień zabezpieczający'},
+    {id:'sruby',t:'Wyjęcie śrub amortyzatora ze zwrotnicy',cz:['sruby'],mv:{sruby:[-66,-6]},
+      d:['Podeprzyj zwrotnicę podnośnikiem lub podwieś ją na drucie. Nie może wisieć na przewodzie hamulcowym ani na półosi.','Zaznacz położenie amortyzatora względem zwrotnicy, jeśli śruby są mimośrodowe.','Odkręć nakrętki obu śrub i wybij śruby przebijakiem.'],
+      m:['Złóż widełki amortyzatora ze zwrotnicą według znaków.','Włóż śruby od tej samej strony co przed demontażem.','Dokręć nakrętki momentem.','Sprawdź geometrię kół.'],
+      nar:'dwa klucze, przebijak, młotek',mom:[{k:'sr_amort_zwr',n:'Śruby amortyzatora do zwrotnicy',h:'Haynes, wszystkie CR-V: 116 ft-lb = 157 Nm. Niesprawdzone z instrukcją Hondy.'}]},
+    {id:'zwrotnica',t:'Zdjęcie zwrotnicy z piastą',cz:['zwrotnica'],mv:{zwrotnica:[36,84]},
+      d:['Upewnij się, że półoś, końcówka drążka, sworzeń wahacza, czujnik ABS i śruby amortyzatora są odłączone.','Zdejmij zwrotnicę razem z piastą i łożyskiem.'],
+      m:['Załóż zwrotnicę na widełki amortyzatora.','Połącz po kolei sworzeń, końcówkę drążka i półoś.'],nar:''},
+    {id:'nakGorne',t:'Odkręcenie górnych nakrętek kolumny',cz:['nakGorne'],mv:{nakGorne:[0,-22]},
+      d:['Przytrzymaj kolumnę od spodu, żeby nie spadła.','W komorze silnika odkręć nakrętki górnego mocowania. Nie odkręcaj środkowej nakrętki tłoczyska.'],
+      m:['Wsuń szpilki górnego mocowania w otwory kielicha.','Wkręć nakrętki i dokręć je momentem.'],
+      nar:'klucz nasadowy z przedłużką',mom:[{k:'nak_gorne',n:'Nakrętki górnego mocowania',h:''}],unc:'Liczba nakrętek: ⚠ sprawdź w aucie.'},
+    {id:'kolumna',t:'Wyjęcie kolumny z nadkola',cz:['amort'],mv:{amort:[-172,-4]},
+      d:['Opuść kolumnę w dół i wyjmij ją z nadkola, uważając na przewody i lakier.'],
+      m:['Włóż kolumnę w nadkole od dołu i nasadź szpilki na kielich.'],nar:''},
+    {id:'rozbiorka',t:'Rozbiórka kolumny (ściągacz sprężyn)',cz:['nakTlocz','mocGorne','gniazdo','sprezyna','oslona'],
+      mv:{nakTlocz:[0,-34],mocGorne:[0,-24],gniazdo:[108,-14],sprezyna:[118,22],oslona:[70,52]},
+      d:['Zamocuj kolumnę w imadle za widełki, przez miękkie szczęki.','Załóż ściągacz sprężyn po przeciwnych stronach i ściskaj sprężynę równomiernie, aż przestanie naciskać na górne gniazdo.','Kontrując tłoczysko, odkręć nakrętkę tłoczyska.','Zdejmij górne mocowanie, gniazdo, sprężynę ze ściągaczem, osłonę i odbój.'],
+      m:['Załóż odbój i osłonę na tłoczysko.','Włóż ściśniętą sprężynę tak, żeby jej dolny koniec oparł się o występ talerza.','Załóż gniazdo i górne mocowanie.','Dokręć nakrętkę tłoczyska momentem, kontrując tłoczysko.','Powoli i równomiernie zwolnij ściągacz.'],
+      nar:'ściągacz sprężyn (dwuramienny), imadło, klucz do tłoczyska z kontrą',
+      mom:[{k:'nak_tloczyska',n:'Nakrętka tłoczyska',h:''}],
+      unc:'Ściśnięta sprężyna ma ogromną energię. Używaj tylko sprawnego ściągacza i nie stawaj na linii sprężyny.'},
+    {id:'wahacz',t:'Wyjęcie wahacza dolnego',cz:['wahacz','srubaWah'],mv:{wahacz:[0,104],srubaWah:[-50,30]},
+      d:['Odkręć śrubę przedniej tulei wahacza.','Odkręć śruby wspornika tylnej tulei od sanek.','Wyjmij wahacz.'],
+      m:['Załóż wahacz i wkręć śruby ręcznie.','Podnieś zawieszenie do pozycji jazdy, np. podnośnikiem pod sworzniem.','Dopiero wtedy dokręć śruby tulei momentem. Dokręcone na wiszącym kole skręcą tuleje i szybko je zniszczą.'],
+      nar:'klucze nasadowe, podnośnik',mom:[{k:'sr_tulei_przod',n:'Śruba przedniej tulei wahacza',h:''},{k:'sr_wspornika_tyl',n:'Śruby wspornika tylnej tulei',h:''}]},
+    {id:'stab',t:'Zdjęcie stabilizatora',cz:['stab'],mv:{stab:[0,96]},
+      d:['Odłącz łączniki po obu stronach auta.','Odkręć obejmy tulei stabilizatora od sanek i wyjmij stabilizator.'],
+      m:['Załóż nowe tuleje szczeliną w tę samą stronę co stare.','Przykręć obejmy momentem przy kołach na ziemi lub zawieszeniu w pozycji jazdy.'],
+      nar:'klucze nasadowe',mom:[{k:'obejmy_stab',n:'Śruby obejm stabilizatora',h:''}],unc:'Stabilizator zwykle wyjmuje się po obniżeniu sanek albo po odłączeniu przekładni. ⚠ sprawdź w aucie.'},
+    {id:'lozysko',t:'Wyciśnięcie piasty i łożyska',cz:['piasta','lozysko','pierscien'],mv:{piasta:[46,-34],lozysko:[-62,36],pierscien:[-86,24]},
+      d:['Wyciśnij piastę z łożyska prasą lub praską hydrauliczną.','Wyjmij pierścień osadczy.','Wyciśnij łożysko ze zwrotnicy, naciskając na zewnętrzny pierścień łożyska.','Zdejmij resztę wewnętrznego pierścienia łożyska z piasty ściągaczem.'],
+      m:['Wciśnij nowe łożysko w zwrotnicę, naciskając tylko na zewnętrzny pierścień.','Załóż pierścień osadczy.','Wciśnij piastę w łożysko, podpierając wewnętrzny pierścień od drugiej strony.','Sprawdź, czy piasta obraca się lekko i bez luzu.'],
+      nar:'prasa lub praska do łożysk, tuleje dociskowe, szczypce do pierścieni',
+      unc:'Konstrukcja łożyska i pierścienia osadczego: ⚠ sprawdź w aucie.'},
+  ],
+  zadania:[
+    {id:'pelny',n:'Pełny demontaż przodu',s:['kolo','nakPol','zacisk','tarcza','przewod','lacznik','koncowka','sworzen','polos','sruby','zwrotnica','nakGorne','kolumna','rozbiorka','wahacz','stab','lozysko']},
+    {id:'kolumna',n:'Wymiana amortyzatora lub sprężyny (kolumna)',s:['kolo','przewod','koncowka','sruby','nakGorne','kolumna','rozbiorka']},
+    {id:'lacznik',n:'Wymiana łącznika stabilizatora',s:['kolo','lacznik']},
+    {id:'koncowka',n:'Wymiana końcówki drążka',s:['kolo','koncowka']},
+    {id:'wahacz',n:'Wymiana wahacza dolnego',s:['kolo','lacznik','sworzen','wahacz']},
+    {id:'polos',n:'Wymiana półosi',s:['kolo','nakPol','sworzen','polos']},
+    {id:'lozysko',n:'Wymiana łożyska piasty',s:['kolo','nakPol','zacisk','tarcza','przewod','koncowka','sworzen','polos','sruby','zwrotnica','lozysko']},
+  ]
+};
+
+/* ---------- TYŁ ---------- */
+function amortTylny(){ // amortyzator ukośny: z góry (258,142) do dołu (294,390)
+  return `<g transform="translate(258,148) rotate(-8.3)"><rect class="chrom" x="-2" y="0" width="4" height="96"/>
+    <rect class="amor" x="-12" y="88" width="24" height="146" rx="4"/>${harmonijka(14,88,0,13,13,8,'gumaj',true)}
+    <circle class="stalc" cx="0" cy="240" r="9"/>${tuleja(0,240,7)}</g>`;}
+const TYL={
+  nazwa:'Tył',
+  wys:690,
+  tlo:`<path class="stat" d="M100,118 H400 V134 H290 L284,140 H232 L226,134 H170 L164,140 H124 L118,134 H100 Z"/>${napis(104,110,'nadwozie (podłoga)')}
+    <rect class="stat" x="8" y="232" width="112" height="44" rx="7"/>${napis(14,226,'rama pomocnicza – góra')}
+    <rect class="stat" x="8" y="404" width="96" height="48" rx="7"/>${napis(14,466,'rama pomocnicza – dół')}
+    <rect class="stat" x="30" y="456" width="22" height="22" rx="4"/>`,
+  tlo4:`<rect class="stat" x="0" y="314" width="46" height="66" rx="6"/>${napis(2,308,'mech. różnicowy')}`,
+  czesci:{
+    kolo:{n:'Koło (opona z felgą)',d:'Mocowane nakrętkami do śrub piasty.',lab:[396,230,300,206],g:rysKolo},
+    nakPol:{n:'Nakrętka półosi tylnej',d:'Tylko w wersji 4×4. Zakuwana w rowek czopa.',lab:[358,345,372,320],w4:1,uw:'Zalecana nowa nakrętka przy każdym odkręceniu (jak z przodu).',g:rysNakPolosi},
+    zacisk:{n:'Zacisk hamulcowy tylny z jarzmem',d:'Zacisk przykręcony jarzmem do zwrotnicy tylnej.',lab:[348,256,372,232],g:rysZacisk},
+    tarcza:{n:'Tarcza hamulcowa tylna',d:'Nasunięta na śruby piasty.',lab:[352,430,372,470],uw:'Czy tarcza jest pełna czy wentylowana i czy w środku jest bęben hamulca postojowego: ⚠ sprawdź w aucie.',g:rysTarcza},
+    przewod:{n:'Przewód hamulcowy i czujnik ABS',d:'Elastyczny przewód hamulcowy do zacisku i przewód czujnika ABS w zwrotnicy.',lab:[300,240,306,214],
+      g:()=>`<path class="waz" d="M250,232 C300,226 336,232 344,254"/><path class="kabel" d="M250,240 C290,262 300,300 304,326"/>
+        <rect class="stal" x="240" y="226" width="12" height="14" rx="2"/><rect class="gumaj" x="300" y="324" width="8" height="12" rx="2"/>`},
+    lacznik:{n:'Łącznik stabilizatora tylnego',d:'Łączy stabilizator z wahaczem dolnym.',lab:[250,452,176,510],uw:'Miejsce mocowania górnego końca: ⚠ sprawdź w aucie.',
+      g:()=>`<rect class="stal" x="247" y="440" width="6" height="28" rx="2"/><circle class="stalc" cx="250" cy="443" r="5.5"/><circle class="stalc" cx="250" cy="467" r="5.5"/>${hex(250,474,3.6)}`},
+    nakAm:{n:'Nakrętki górnego mocowania amortyzatora',d:'Dostęp od strony bagażnika lub nadkola.',lab:[258,126,300,100],uw:'Liczba nakrętek i miejsce dostępu: ⚠ sprawdź w aucie.',
+      g:()=>nakrB(244,126,10,8)+nakrB(268,126,10,8)},
+    mocAm:{n:'Górne mocowanie amortyzatora tylnego',d:'Gumowa poduszka między amortyzatorem a nadwoziem.',lab:[258,142,200,98],par:'amort',
+      num:{v:'52675-S7A-004',zr:'Cox Motor Parts (UK), „Rear Shock Absorber Mounting 2002–2006”'},
+      g:()=>`<path class="gumaj" d="M242,136 h32 l-4,10 h-24 z"/><rect class="stalc" x="240" y="134" width="36" height="4" rx="1.5"/>`},
+    amort:{n:'Amortyzator tylny',d:'Osobny amortyzator, bez sprężyny na sobie. U góry poduszka w nadwoziu, na dole ucho na śrubie.',lab:[280,300,330,282],
+      num:{v:'52611-S9A-G03',zr:'Cox Motor Parts (UK), „Rear Shock Absorber 2002–2006”'},uw:'Dolne mocowanie (zwrotnica czy wahacz): ⚠ sprawdź w aucie. Narysowano przy zwrotnicy.',g:amortTylny},
+    srubaAm:{n:'Dolna śruba amortyzatora',d:'Śruba przez dolne ucho amortyzatora.',lab:[293,385,212,560],g:()=>srubaPoz(278,312,385,4.4)},
+    sprezyna:{n:'Sprężyna tylna',d:'Osobna sprężyna, oparta dołem na wahaczu dolnym, górą na nadwoziu przez gumową podkładkę.',lab:[230,280,136,190],
+      num:{v:'52441-SKN-G01',zr:'Cox Motor Parts (UK), „Rear Coil Spring 2002–2006”. Sprężyny różnią się wersją; sprawdź po VIN.'},
+      uw:'Miejsce oparcia sprężyny na wahaczu: ⚠ sprawdź w aucie.',g:()=>sprezyna(200,58,142,404,7)},
+    podkl:{n:'Górna podkładka sprężyny (guma)',d:'Wycisza oparcie sprężyny o nadwozie.',lab:[200,138,120,160],par:'sprezyna',g:()=>`<rect class="guma" x="168" y="134" width="64" height="7" rx="3"/>`},
+    wahGorny:{n:'Wahacz górny',d:'Krótki wahacz między ramą pomocniczą a górą zwrotnicy, z tulejami na obu końcach.',lab:[200,258,150,214],
+      num:{v:'52400-S9A-A11 (lewy), 52390-S9A-A11 (prawy)',zr:'Katalog Honda (estore.honda.com, przez wyszukiwarkę), „Arm, L/R Rr. (Upper)”'},
+      g:()=>`<path class="stal" d="M116,248 L284,254 L286,270 L116,266 Z"/>${tuleja(118,257,11)}${tuleja(282,262,8)}`},
+    srubyWG:{n:'Śruby wahacza górnego (2 szt.)',d:'Wewnętrzna przez tuleję w ramie, zewnętrzna przez tuleję w zwrotnicy.',lab:[118,257,40,214],g:()=>hex(118,257,4.5)+hex(282,262,3.8)},
+    wahDolny:{n:'Wahacz dolny',d:'Dolny wahacz poprzeczny z gniazdem sprężyny.',lab:[150,428,120,500],
+      uw:'Dokładny kształt i liczba wahaczy dolnych: ⚠ sprawdź w aucie. W katalogach występują wahacze oznaczone A i B.',
+      g:()=>`<path class="stal" d="M98,420 L298,416 L306,426 L298,436 L98,438 Z"/><path class="stalc" d="M164,404 h72 l-6,14 h-60 z"/>${tuleja(100,429,11)}${tuleja(296,426,8)}`},
+    srubaWD2:{n:'Zewnętrzna śruba wahacza dolnego',d:'Łączy wahacz dolny ze zwrotnicą.',lab:[296,426,330,560],g:()=>hex(296,426,3.8)},
+    srubaWD1:{n:'Wewnętrzna śruba wahacza dolnego',d:'Przez tuleję w ramie pomocniczej.',lab:[100,429,40,500],g:()=>hex(100,429,4.5)},
+    zwrotnica:{n:'Zwrotnica tylna',d:'Łączy wahacze, wahacz wzdłużny, amortyzator i piastę.',lab:[300,404,332,590],
+      g:()=>`<path class="zeliwo" d="M274,252 H300 L318,300 L320,392 L304,414 L284,414 L274,394 Z"/><circle class="otw" cx="306" cy="330" r="3"/>`},
+    wahWzd:{n:'Wahacz wzdłużny',d:'Biegnie do przodu auta, do wspornika w nadwoziu. Na tym widoku jest za zwrotnicą (linia przerywana).',lab:[262,318,160,322],
+      num:{v:'52371 (lewy), 52370-S9A-A02 (prawy, 2002–2004)',zr:'Katalogi Hondy (przez wyszukiwarkę). Dla rocznika 2005 numer może być inny; sprawdź po VIN.'},
+      g:()=>`<path class="ukryte" d="M226,300 h52 a10,10 0 0 1 10,10 v16 a10,10 0 0 1 -10,10 h-52 z"/>${napis(214,352,'↙ do przodu auta')}`},
+    srubaWzd:{n:'Śruby wahacza wzdłużnego',d:'Do zwrotnicy i do wspornika w nadwoziu.',lab:[280,318,210,300],g:()=>hex(280,318,4)},
+    piasta:{n:'Piasta tylna z łożyskiem',d:'Piasta z łożyskiem przy zwrotnicy tylnej.',lab:[330,378,376,520],par:'zwrotnica',
+      uw:'Czy to zespół przykręcany śrubami, czy łożysko wciskane: ⚠ sprawdź w aucie (może się różnić w 2WD i 4×4).',g:()=>rysPiasta()+rysLozysko()},
+    polos:{n:'Półoś tylna',d:'Tylko w 4×4. Od mechanizmu różnicowego do piasty.',lab:[160,345,110,330],w4:1,
+      g:()=>`<rect class="naped" x="44" y="332" width="36" height="28" rx="8"/>${harmonijka(80,112,346,22,14,6)}
+        <rect class="stal" x="110" y="341" width="128" height="10" rx="3"/>${harmonijka(236,270,346,14,24,6)}
+        <rect class="naped" x="268" y="332" width="18" height="28" rx="7"/><rect class="naped" x="284" y="340" width="70" height="12" rx="2"/>`},
+    stab:{n:'Stabilizator tylny',d:'Drążek skrętny w tulejach z obejmami na ramie pomocniczej.',lab:[150,472,80,520],
+      g:()=>`<rect class="stal" x="4" y="463" width="250" height="8" rx="4"/><rect class="guma" x="32" y="459" width="18" height="16" rx="3"/>`},
+  },
+  kroki:[
+    {id:'kolo',t:'Zdjęcie koła',cz:['kolo'],mv:{kolo:[72,0]},
+      d:['Zablokuj przednie koła klinami. Hamulec postojowy działa na tylne koła, więc przy pracy z tyłu nie zastąpi klinów.','Na ziemi poluzuj nakrętki koła (w 4×4 przy wymianie piasty lub półosi także nakrętkę półosi).','Podnieś auto, postaw na kobyłkach i zdejmij koło.'],
+      m:['Załóż koło, opuść auto i dokręć nakrętki na krzyż kluczem dynamometrycznym.'],
+      nar:'klucz do kół, podnośnik, kobyłki, kliny',mom:[{k:'nak_kola',n:'Nakrętki koła',h:'Wartość w instrukcji obsługi auta.'}]},
+    {id:'nakPol',t:'Odkręcenie nakrętki półosi (4×4)',cz:['nakPol'],w4:1,mv:{nakPol:[40,-112]},
+      d:['Odegnij zakucie kołnierza nakrętki.','Odkręć nakrętkę.'],m:['Załóż NOWĄ nakrętkę, dokręć momentem i zakuj kołnierz.'],
+      nar:'nasadka udarowa, długie pokrętło, przecinak',mom:[{k:'nak_polosi_t',n:'Nakrętka półosi tylnej',h:''}]},
+    {id:'zacisk',t:'Zdjęcie zacisku tylnego',cz:['zacisk'],mv:{zacisk:[34,-130]},
+      d:['Zwolnij hamulec postojowy.','Odkręć śruby jarzma i podwieś zacisk na drucie.'],
+      m:['Załóż zacisk z jarzmem i dokręć śruby momentem.','Naciśnij kilka razy pedał hamulca i sprawdź hamulec postojowy.'],
+      nar:'klucz nasadowy, drut',mom:[{k:'sr_jarzma_t',n:'Śruby jarzma zacisku tylnego',h:''}]},
+    {id:'tarcza',t:'Zdjęcie tarczy tylnej',cz:['tarcza'],mv:{tarcza:[56,0]},
+      d:['Wykręć wkręty mocujące tarczę.','Zdejmij tarczę.'],m:['Oczyść piastę z rdzy, nasuń tarczę i wkręć wkręty.'],
+      nar:'wkrętak udarowy',unc:'Jeśli w środku tarczy jest bęben hamulca postojowego, poluzuj regulację szczęk przed zdjęciem tarczy. ⚠ sprawdź w aucie.'},
+    {id:'przewod',t:'Odpięcie przewodu hamulcowego i ABS',cz:['przewod'],mv:{przewod:[40,-70]},
+      d:['Odkręć wspornik przewodu hamulcowego.','Wykręć czujnik ABS ze zwrotnicy i odepnij jego przewód.'],
+      m:['Wkręć czujnik ABS i przypnij przewody bez skręcania.'],nar:'klucze'},
+    {id:'lacznik',t:'Odkręcenie łącznika stabilizatora',cz:['lacznik'],mv:{lacznik:[-48,52]},
+      d:['Odkręć nakrętki łącznika, kontrując trzpienie.','Wyjmij łącznik.'],m:['Załóż łącznik i dokręć nakrętki przy zawieszeniu w pozycji jazdy.'],
+      nar:'klucz płaski, imbus lub torx do kontry',mom:[{k:'nak_lacznika_t',n:'Nakrętki łącznika tylnego',h:''}]},
+    {id:'amort',t:'Wyjęcie amortyzatora',cz:['amort','nakAm','srubaAm'],mv:{nakAm:[0,-24],srubaAm:[-60,40],amort:[-150,8]},
+      d:['Podeprzyj wahacz dolny podnośnikiem.','Odkręć dolną śrubę amortyzatora.','Odkręć górne nakrętki mocowania amortyzatora.','Wyjmij amortyzator.'],
+      m:['Włóż amortyzator z górnym mocowaniem i wkręć górne nakrętki.','Włóż dolną śrubę.','Dokręć dolną śrubę dopiero przy zawieszeniu w pozycji jazdy.'],
+      nar:'klucze nasadowe, podnośnik',mom:[{k:'nak_gorne_am_t',n:'Górne nakrętki amortyzatora',h:''},{k:'sr_dolna_am_t',n:'Dolna śruba amortyzatora',h:''}],
+      unc:'Dostęp do górnych nakrętek (bagażnik czy nadkole): ⚠ sprawdź w aucie.'},
+    {id:'sprezyna',t:'Wyjęcie sprężyny',cz:['sprezyna','srubaWD2'],mv:{srubaWD2:[40,70],wahDolny:[0,0,9,100,429],sprezyna:[0,357,90,200,273]},
+      d:['Podeprzyj wahacz dolny podnośnikiem pod gniazdem sprężyny.','Odkręć zewnętrzną śrubę wahacza dolnego przy zwrotnicy.','Powoli opuść podnośnik. Wahacz obróci się na wewnętrznej tulei i zwolni sprężynę.','Wyjmij sprężynę z podkładką.'],
+      m:['Włóż sprężynę z podkładką, końcem zwoju w ogranicznik gniazda.','Podnieś wahacz podnośnikiem i włóż zewnętrzną śrubę.','Dokręć śrubę przy zawieszeniu w pozycji jazdy.'],
+      nar:'podnośnik, klucze nasadowe, ewentualnie ściągacz sprężyn',mom:[{k:'sr_wd_zew',n:'Zewnętrzna śruba wahacza dolnego',h:''}],
+      unc:'Ten sposób (opuszczenie wahacza) jest typowy dla zawieszenia z osobną sprężyną, ale nie jest potwierdzony dla CR-V II. ⚠ sprawdź w aucie. Sprężyna pod napięciem: opuszczaj powoli.'},
+    {id:'polos',t:'Wyjęcie półosi tylnej (4×4)',cz:['polos'],w4:1,mv:{polos:[-10,150]},
+      d:['Wysuń czop półosi z piasty.','Podważ przegub wewnętrzny i wyjmij półoś z mechanizmu różnicowego.'],
+      m:['Załóż nowy pierścień zabezpieczający, wsuń półoś do zatrzaśnięcia, wsuń czop w piastę.','Uzupełnij olej w mechanizmie różnicowym.'],
+      nar:'dźwignia, miska na olej'},
+    {id:'wahGorny',t:'Wyjęcie wahacza górnego',cz:['wahGorny','srubyWG'],mv:{srubyWG:[0,-60],wahGorny:[-20,-96]},
+      d:['Podeprzyj zwrotnicę.','Odkręć zewnętrzną śrubę wahacza górnego przy zwrotnicy.','Odkręć wewnętrzną śrubę przy ramie i wyjmij wahacz.'],
+      m:['Załóż wahacz i wkręć śruby ręcznie.','Dokręć je przy zawieszeniu w pozycji jazdy.','Sprawdź geometrię kół.'],
+      nar:'klucze nasadowe',mom:[{k:'sr_wg',n:'Śruby wahacza górnego',h:''}]},
+    {id:'wahDolny',t:'Wyjęcie wahacza dolnego',cz:['wahDolny','srubaWD1'],mv:{srubaWD1:[-40,60],wahDolny:[0,100]},
+      d:['Odkręć wewnętrzną śrubę wahacza dolnego i wyjmij wahacz.'],
+      m:['Załóż wahacz, wkręć śruby i dokręć je przy zawieszeniu w pozycji jazdy.','Sprawdź geometrię kół.'],
+      nar:'klucze nasadowe',mom:[{k:'sr_wd_wew',n:'Wewnętrzna śruba wahacza dolnego',h:''}]},
+    {id:'zwrotnica',t:'Zdjęcie zwrotnicy i wahacza wzdłużnego',cz:['zwrotnica','wahWzd','srubaWzd'],mv:{srubaWzd:[-30,-70],wahWzd:[-140,-36],zwrotnica:[10,100]},
+      d:['Odkręć śruby wahacza wzdłużnego od zwrotnicy i od wspornika w nadwoziu.','Zdejmij zwrotnicę z piastą.'],
+      m:['Załóż zwrotnicę, przykręć wahacz wzdłużny.','Dokręć śruby przy zawieszeniu w pozycji jazdy.'],
+      nar:'klucze nasadowe',mom:[{k:'sr_wzd',n:'Śruby wahacza wzdłużnego',h:''}],unc:'Czy wahacz wzdłużny jest osobny, czy zespolony ze zwrotnicą: ⚠ sprawdź w aucie.'},
+    {id:'piasta',t:'Zdjęcie piasty z łożyskiem',cz:['piasta'],mv:{piasta:[56,-24]},
+      d:['Odkręć śruby piasty od zwrotnicy albo wyciśnij piastę i łożysko prasą, zależnie od konstrukcji.'],
+      m:['Załóż nową piastę z łożyskiem i dokręć śruby momentem albo wciśnij łożysko prasą.'],
+      nar:'klucze lub prasa',mom:[{k:'sr_piasty_t',n:'Śruby piasty tylnej (jeśli są)',h:''}],unc:'Konstrukcja piasty tylnej: ⚠ sprawdź w aucie.'},
+    {id:'stab',t:'Zdjęcie stabilizatora tylnego',cz:['stab'],mv:{stab:[0,96]},
+      d:['Odłącz łączniki po obu stronach.','Odkręć obejmy tulei i wyjmij stabilizator.'],m:['Załóż stabilizator z nowymi tulejami i przykręć obejmy w pozycji jazdy.'],
+      nar:'klucze nasadowe',mom:[{k:'obejmy_stab_t',n:'Śruby obejm stabilizatora tylnego',h:''}]},
+  ],
+  zadania:[
+    {id:'pelny',n:'Pełny demontaż tyłu',s:['kolo','nakPol','zacisk','tarcza','przewod','lacznik','amort','sprezyna','polos','wahGorny','wahDolny','zwrotnica','piasta','stab']},
+    {id:'amort',n:'Wymiana amortyzatora',s:['kolo','amort']},
+    {id:'sprezyna',n:'Wymiana sprężyny',s:['kolo','lacznik','sprezyna']},
+    {id:'lacznik',n:'Wymiana łącznika stabilizatora',s:['kolo','lacznik']},
+    {id:'wahGorny',n:'Wymiana wahacza górnego',s:['kolo','wahGorny']},
+    {id:'wahDolny',n:'Wymiana wahacza dolnego',s:['kolo','lacznik','sprezyna','wahDolny']},
+    {id:'piasta',n:'Wymiana piasty lub łożyska',s:['kolo','nakPol','zacisk','tarcza','przewod','piasta']},
+  ]
+};
+// podpowiedzi numerów dla przodu
+PRZOD.czesci.lacznik.num={v:'51321-S5A-003 (lewy przód)',zr:'hondapartsnow.com, „Link, Left Front Stabilizer”, pasuje do CR-V 2002–2006 wg sklepu'};
+// kolejność rysowania (od tyłu do przodu)
+PRZOD.kol=['stab','lacznik','polos','wahacz','srubaWah','koncowka','zwrotnica','pierscien','lozysko','piasta','nakSworz','sruby','amort','oslona','sprezyna','gniazdo','mocGorne','nakTlocz','nakGorne','przewod','tarcza','nakPol','zacisk','kolo'];
+TYL.kol=['stab','lacznik','polos','wahWzd','wahDolny','srubaWD1','sprezyna','podkl','wahGorny','srubyWG','zwrotnica','srubaWzd','piasta','amort','mocAm','nakAm','srubaAm','srubaWD2','przewod','tarcza','nakPol','zacisk','kolo'];
+
+/* ---------- stan i zapis ---------- */
+const KLUCZ='zawieszenie-crv2';
+let zap={};try{zap=JSON.parse(localStorage.getItem(KLUCZ))||{};}catch(e){zap={};}
+zap.num=zap.num||{};zap.mom=zap.mom||{};zap.not=zap.not||{};
+if(zap.w4===undefined)zap.w4=true;
+const zapisz=()=>{try{localStorage.setItem(KLUCZ,JSON.stringify(zap));}catch(e){}};
+let OS=zap.os==='T'?TYL:PRZOD, zad=null, k=0, ostatni=null, kier=0, auto=null, wybrana=null, podpisy=zap.pod||'biez', ukryj=!!zap.ukr;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const kodOs=()=>OS===PRZOD?'P':'T';
+
+function krokiZad(){const z=OS.zadania.find(z=>z.id===zad)||OS.zadania[0];zad=z.id;
+  return z.s.map(id=>OS.kroki.find(s=>s.id===id)).filter(s=>s&&(!s.w4||zap.w4));}
+function czWidoczne(id){const c=OS.czesci[id];return !(c.w4&&!zap.w4);}
+
+/* ---------- rysunek ---------- */
+function budujSvg(){
+  const W=440,H=OS.wys;
+  let s=`<svg id="rys" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Schemat zawieszenia">
+  <defs>
+    <linearGradient id="gStal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c4ccd5"/><stop offset=".5" stop-color="#8d98a5"/><stop offset="1" stop-color="#5d6772"/></linearGradient>
+    <linearGradient id="gStalC" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8a939d"/><stop offset="1" stop-color="#4b535c"/></linearGradient>
+    <linearGradient id="gZel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8b8d90"/><stop offset=".6" stop-color="#6c6e71"/><stop offset="1" stop-color="#4c4e51"/></linearGradient>
+    <linearGradient id="gSpr" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2a5d9c"/><stop offset=".5" stop-color="#5d93d6"/><stop offset="1" stop-color="#2a5d9c"/></linearGradient>
+    <linearGradient id="gHam" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d0574a"/><stop offset="1" stop-color="#8e2a1f"/></linearGradient>
+    <linearGradient id="gTar" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d6d9dd"/><stop offset="1" stop-color="#9ca1a7"/></linearGradient>
+    <linearGradient id="gNap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2bf63"/><stop offset="1" stop-color="#9c7621"/></linearGradient>
+    <linearGradient id="gFel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e6e9ec"/><stop offset="1" stop-color="#a6abb1"/></linearGradient>
+    <linearGradient id="gAmo" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5a626b"/><stop offset=".4" stop-color="#3a4047"/><stop offset="1" stop-color="#22262a"/></linearGradient>
+    <linearGradient id="gChr" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#a9adb2"/></linearGradient>
+    <filter id="fHi" x="-30%" y="-30%" width="160%" height="160%"><feMorphology in="SourceAlpha" operator="dilate" radius="2.2" result="d"/><feFlood flood-color="#ff7a00"/><feComposite in2="d" operator="in" result="o"/><feMerge><feMergeNode in="o"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="fWyb" x="-30%" y="-30%" width="160%" height="160%"><feMorphology in="SourceAlpha" operator="dilate" radius="2.2" result="d"/><feFlood flood-color="#2f8fff"/><feComposite in2="d" operator="in" result="o"/><feMerge><feMergeNode in="o"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <rect width="${W}" height="${H}" fill="var(--view)"/>
+  <g>${OS.tlo}${OS.tlo4&&zap.w4?OS.tlo4:''}</g>
+  <text class="stattx" x="${W-6}" y="${H-8}" text-anchor="end">${OS===PRZOD?'lewe przednie koło, widok od przodu auta':'lewe tylne koło, widok od tyłu auta'} · schemat poglądowy</text>`;
+  for(const id of OS.kol){if(!czWidoczne(id))continue;const c=OS.czesci[id];const [ax,ay,tx,ty]=c.lab;
+    const anc=tx>ax+4?'start':(tx<ax-4?'end':'middle'),sz=c.n.length*6.7;
+    let lx=anc==='start'?tx:(anc==='end'?tx-sz:tx-sz/2);lx=Math.max(4,Math.min(W-4-sz,lx));
+    s+=`<g class="cz" data-id="${id}" id="cz-${id}"><g class="ksz">${c.g()}</g>
+      <g class="etyk"><line x1="${ax}" y1="${ay}" x2="${tx}" y2="${ty}"/><circle cx="${ax}" cy="${ay}" r="2.2"/><text x="${f(lx)}" y="${ty+(ty>ay?11:-3)}">${esc(c.n)}</text></g></g>`;}
+  s+='</svg>';
+  $('widok').innerHTML=s;
+  const svg=$('rys');svg.classList.toggle('ukryj',ukryj);svg.classList.toggle('wszpod',podpisy==='wsz');
+  svg.addEventListener('click',e=>{const g=e.target.closest('.cz');if(g)pokazCzesc(g.dataset.id);});
+}
+
+// położenie części po wykonaniu pierwszych k kroków
+function polozenie(kroki,n){const poz={},odl={};
+  for(const id in OS.czesci)poz[id]={x:0,y:0,r:0,ox:0,oy:0};
+  for(let i=0;i<n;i++){const st=kroki[i];
+    for(const id in OS.czesci){const c=OS.czesci[id];let m=st.mv[id];
+      // część zamocowana na innej (np. sprężyna na amortyzatorze) jedzie razem z nią, dopóki sama nie zostanie zdjęta
+      if(!m&&c.par&&!odl[id])m=st.mv[c.par];
+      if(m){const p=poz[id];p.x+=m[0];p.y+=m[1];if(m[2]){p.r+=m[2];p.ox=m[3];p.oy=m[4];}}
+    }
+    for(const id of st.cz)odl[id]=true;
+  }
+  return {poz,odl};}
+
+function rysujStan(){
+  const kroki=krokiZad(),{poz,odl}=polozenie(kroki,k);
+  const akt=ostatni?new Set(ostatni.cz):new Set();
+  for(const id in OS.czesci){const g=$('cz-'+id);if(!g)continue;const p=poz[id];
+    g.style.transformOrigin=`${p.ox}px ${p.oy}px`;
+    g.style.transform=`translate(${p.x}px,${p.y}px) rotate(${p.r}deg)`;
+    const tx=g.querySelector('.etyk text');if(tx)tx.setAttribute('transform',p.r?`rotate(${-p.r} ${tx.getAttribute('x')} ${tx.getAttribute('y')})`:'');
+    g.classList.toggle('zdj',!!odl[id]);g.classList.toggle('akt',akt.has(id));g.classList.toggle('wyb',wybrana===id);}
+  $('pasek').style.width=(kroki.length?100*k/kroki.length:0)+'%';
+  $('licznik').textContent=`krok ${k} z ${kroki.length}`;
+  $('bZloz').disabled=k===0;$('bRozb').disabled=k>=kroki.length;
+  rysujKrok(kroki);rysujListe(kroki);
+}
+
+function polaMom(st){if(!st.mom||!st.mom.length)return '';
+  return st.mom.map(m=>{const v=zap.mom[m.k]||'';
+    return `<div class="mom"><label for="mom-${m.k}"><b>${esc(m.n)}</b></label><input id="mom-${m.k}" data-mom="${m.k}" inputmode="decimal" placeholder="Nm" value="${esc(v)}"> Nm
+      <div class="podp" style="flex-basis:100%">${v?'Wpisane przez Ciebie.':'Brak wpisu: sprawdź w instrukcji serwisowej.'}${m.h?' Podpowiedź: '+esc(m.h):''}</div></div>`;}).join('');}
+
+function rysujKrok(kroki){
+  let h='';
+  if(!ostatni){
+    h=k===0?`<div class="kier">Złożone</div><h3>Gotowe do pracy</h3><p class="nota">Naciśnij „Rozbierz krok”, żeby zobaczyć pierwszy krok demontażu. Pomarańczowa obwódka pokazuje części zdejmowane w danym kroku.</p>`
+           :`<div class="kier">Rozebrane</div><h3>Wszystkie kroki wykonane</h3><p class="nota">Naciśnij „Złóż krok”, żeby przejść montaż w odwrotnej kolejności.</p>`;
+  }else{const st=ostatni,dem=kier>0,lista=dem?st.d:st.m,nr=kroki.indexOf(st)+1;
+    h=`<div class="kier">${dem?'Demontaż':'Montaż'} · krok ${nr} z ${kroki.length}</div><h3>${esc(dem?st.t:st.t.replace(/^(Zdjęcie|Wyjęcie|Odkręcenie|Odpięcie|Odłączenie|Rozłączenie|Rozbiórka|Wyciśnięcie)/,m=>({'Zdjęcie':'Założenie','Wyjęcie':'Włożenie','Odkręcenie':'Przykręcenie','Odpięcie':'Przypięcie','Odłączenie':'Podłączenie','Rozłączenie':'Połączenie','Rozbiórka':'Złożenie','Wyciśnięcie':'Wciśnięcie'}[m])))}</h3>
+      <ol>${lista.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
+      ${st.nar?`<div class="nar"><b>Narzędzia:</b> ${esc(st.nar)}</div>`:''}
+      ${st.unc?`<div class="ostrz">${esc(st.unc)}</div>`:''}
+      ${!dem?polaMom(st):(st.mom&&st.mom.length?`<p class="podp">Momenty dokręcania pokażą się przy montażu tego kroku.</p>`:'')}
+      <p class="podp">Części w tym kroku: ${st.cz.map(id=>`<a href="#" data-cz="${id}">${esc(OS.czesci[id].n)}</a>`).join(', ')}</p>`;}
+  $('krok').innerHTML=h;
+}
+function rysujListe(kroki){
+  $('lista').innerHTML=kroki.map((st,i)=>`<li data-i="${i}" class="${i<k?'zrob':''} ${ostatni===st?'teraz':''}"><span class="nr">${i+1}.</span><span>${esc(st.t)}${st.unc?' ⚠':''}</span></li>`).join('');
+}
+function rysujTabele(){
+  const wiersze=OS.kol.slice().reverse().filter(czWidoczne).map(id=>{const c=OS.czesci[id];const kl=kodOs()+'.'+id;
+    return `<tr data-cz="${id}" class="${wybrana===id?'wyb':''}"><td><a href="#" data-cz="${id}">${esc(c.n)}</a>${c.uw?' <span title="Uwaga">⚠</span>':''}</td>
+      <td><input data-num="${kl}" value="${esc(zap.num[kl]||'')}" placeholder="numer części" autocomplete="off">${c.num?`<div class="podp">Podpowiedź: ${esc(c.num.v)}<br>Źródło: ${esc(c.num.zr)}</div>`:''}</td></tr>`;});
+  $('tabcz').innerHTML=`<tr><th>Część</th><th>Twój numer części</th></tr>`+wiersze.join('');
+}
+
+function pokazCzesc(id){wybrana=id;const c=OS.czesci[id],kl=kodOs()+'.'+id;
+  const gdzie=OS.kroki.filter(s=>s.cz.includes(id)).map(s=>s.t);
+  $('infoTresc').innerHTML=`<h2 style="padding-right:48px">${esc(c.n)}</h2><p>${esc(c.d)}</p>
+    ${c.uw?`<div class="ostrz">${esc(c.uw)}</div>`:''}
+    ${gdzie.length?`<p class="nota">Zdejmowana w kroku: ${esc(gdzie.join(', '))}.</p>`:''}
+    <label>Numer części (Twój, sprawdzony)<input data-num="${kl}" value="${esc(zap.num[kl]||'')}" placeholder="np. z katalogu po VIN" autocomplete="off"></label>
+    ${c.num?`<p class="podp">Podpowiedź: ${esc(c.num.v)}. Źródło: ${esc(c.num.zr)}. Niesprawdzone po VIN.</p>`:`<p class="podp">Brak podpowiedzi: sprawdź w katalogu po VIN.</p>`}
+    <label>Notatka<textarea data-not="${kl}" rows="2" placeholder="np. kupione, cena, sklep">${esc(zap.not[kl]||'')}</textarea></label>`;
+  $('info').classList.add('pok');rysujStan();rysujTabele();
+}
+function zamknijInfo(){$('info').classList.remove('pok');wybrana=null;rysujStan();rysujTabele();}
+
+/* ---------- sterowanie ---------- */
+function krokNaprzod(){const kr=krokiZad();if(k>=kr.length)return false;ostatni=kr[k];kier=1;k++;rysujStan();return true;}
+function krokWstecz(){const kr=krokiZad();if(k<=0)return false;k--;ostatni=kr[k];kier=-1;rysujStan();return true;}
+function stopAuto(){if(auto){clearInterval(auto);auto=null;$('bAuto').textContent='▶ Odtwórz';}}
+function ustawOs(o){stopAuto();OS=o;zap.os=kodOs();zapisz();k=0;ostatni=null;wybrana=null;$('info').classList.remove('pok');
+  $('osP').classList.toggle('on',o===PRZOD);$('osT').classList.toggle('on',o===TYL);
+  $('zadanie').innerHTML=o.zadania.map(z=>`<option value="${z.id}">${esc(z.n)}</option>`).join('');zad=o.zadania[0].id;$('zadanie').value=zad;
+  budujSvg();rysujTabele();requestAnimationFrame(rysujStan);}
+
+$('osP').onclick=()=>ustawOs(PRZOD);$('osT').onclick=()=>ustawOs(TYL);
+$('zadanie').onchange=e=>{stopAuto();zad=e.target.value;k=0;ostatni=null;rysujStan();};
+$('bRozb').onclick=()=>{stopAuto();krokNaprzod();};
+$('bZloz').onclick=()=>{stopAuto();krokWstecz();};
+$('bPocz').onclick=()=>{stopAuto();k=0;ostatni=null;rysujStan();};
+$('bKon').onclick=()=>{stopAuto();k=krokiZad().length;ostatni=null;rysujStan();};
+$('bAuto').onclick=()=>{if(auto){stopAuto();return;}
+  const wstecz=k>=krokiZad().length;$('bAuto').textContent='⏸ Stop';
+  const t=()=>{if(!(wstecz?krokWstecz():krokNaprzod()))stopAuto();};t();auto=setInterval(t,2200);};
+function opis4(){$('b4wd').textContent='Napęd 4×4: '+(zap.w4?'tak':'nie');}
+$('b4wd').onclick=()=>{stopAuto();zap.w4=!zap.w4;zapisz();opis4();k=0;ostatni=null;budujSvg();rysujTabele();requestAnimationFrame(rysujStan);};
+function opisPod(){$('bPod').textContent='Podpisy: '+(podpisy==='wsz'?'wszystkie':'bieżące');}
+$('bPod').onclick=()=>{podpisy=podpisy==='wsz'?'biez':'wsz';zap.pod=podpisy;zapisz();opisPod();$('rys').classList.toggle('wszpod',podpisy==='wsz');};
+function opisUkr(){$('bUkr').textContent='Zdjęte części: '+(ukryj?'ukryte':'przyciemnione');}
+$('bUkr').onclick=()=>{ukryj=!ukryj;zap.ukr=ukryj;zapisz();opisUkr();$('rys').classList.toggle('ukryj',ukryj);};
+$('bZamk').onclick=zamknijInfo;
+$('lista').onclick=e=>{const li=e.target.closest('li');if(!li)return;stopAuto();const i=+li.dataset.i,kr=krokiZad();k=i+1;ostatni=kr[i];kier=1;rysujStan();
+  $('widok').scrollIntoView({behavior:'smooth',block:'start'});};
+document.addEventListener('click',e=>{const a=e.target.closest('a[data-cz]');if(a){e.preventDefault();pokazCzesc(a.dataset.cz);}});
+document.addEventListener('input',e=>{const t=e.target;
+  if(t.dataset.num){zap.num[t.dataset.num]=t.value.trim();zapisz();document.querySelectorAll(`input[data-num="${t.dataset.num}"]`).forEach(x=>{if(x!==t)x.value=t.value;});}
+  else if(t.dataset.mom){zap.mom[t.dataset.mom]=t.value.trim();zapisz();}
+  else if(t.dataset.not){zap.not[t.dataset.not]=t.value;zapisz();}});
+$('bKopiuj').onclick=async()=>{
+  const linie=[`Honda CR-V II 2005 – ${OS.nazwa.toLowerCase()}, lewa strona`];
+  for(const id of OS.kol.slice().reverse()){if(!czWidoczne(id))continue;const c=OS.czesci[id],v=zap.num[kodOs()+'.'+id];linie.push(`${c.n}: ${v||'(brak numeru)'}`);}
+  const txt=linie.join('\n');
+  try{await navigator.clipboard.writeText(txt);$('kopInfo').textContent='Skopiowano.';}
+  catch(e){$('kopInfo').textContent='Nie udało się skopiować. Zaznacz tekst ręcznie.';prompt('Lista części:',txt);}
+  setTimeout(()=>$('kopInfo').textContent='',3000);};
+
+opis4();opisPod();opisUkr();
+ustawOs(OS);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body></html>
