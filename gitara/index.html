@@ -14,6 +14,8 @@ window.addEventListener('appinstalled',()=>installButton.hidden=true);
 </script>
 <h1>Niezależność palców</h1><p>Puste struny · 4/4 · Standardowy strój</p>
 <nav><button>1. Kciuk</button><button>2. P + I</button><button>3. PIMA</button></nav>
+<button id="song" style="width:100%;margin-top:8px">♫ Riders on the Storm · The Doors</button>
+<div id="modes" hidden><section><select id="part" aria-label="Partia"><option>Bas + melodia</option><option>Sam bas</option></select><select id="loop" aria-label="Pętla"><option>Cała pętla</option><option>Takt 1</option><option>Takt 2</option><option>Takt 3</option><option>Takt 4</option></select></section></div>
 <p id=hint></p><article><div id=tab></div><section id=legend></section></article><details open><summary style="color:#91ead1;cursor:pointer">Jak grać?</summary><p id=tip></p></details>
 <label><input type=checkbox id=voice style="width:auto;min-width:0"> Licz na głos · raz, dwa, trzy, cztery</label>
 <section><strong id=bpm>50 BPM</strong><button id=minus>−5</button><input aria-label=Tempo type=range id=speed min=30 max=140 value=50><button id=plus>+5</button></section>
@@ -24,8 +26,46 @@ window.addEventListener('appinstalled',()=>installButton.hidden=true);
 <script>
 const $=id=>document.getElementById(id),patterns=['6-4-5-4-','63435343','63425142'],colors=['','#fb98b5','#bba6ff','#89caff','#ffd082','#ffd082','#ffd082'],finger=' AMIPPP',freq=[0,329.63,246.94,196,146.83,110,82.41];
 let n=0,pos=0,ctx,running=false,timer,elapsed=0,start;
+
+// Pairs of string and fret, one column per eighth note.
+const bars=[
+ ['6010','52','63','5223','5010','42','6322','52'],
+ ['6020','52','6330','52','5022','42','6330','52'],
+ ['6013','52','6312','52','5010','42','6323','52'],
+ ['6020','52','6330','52','5022','42','6320','52']
+];
+let measure=0,advance=false;
+function notes(j){
+ let pair=bars[measure][j];
+ return ($('part').selectedIndex?pair.slice(0,2):pair).match(/../g)
+}
+function drawSong(){
+ $('hint').textContent='Takt '+(measure+1)+' / 4   ·   Em7 → A7   ·   Dalej: takt '+((measure+1)%4+1);
+ let html='';
+ for(let row=0;row<8;row++){
+  html+='<b>'+['','e','B','G','D','A','E',''][row]+'</b>';
+  for(let j=0;j<8;j++){
+   let chord=notes(j),note=chord.find(a=>+a[0]===row);
+   let attr=' data-j="'+j+'"';
+   if(!row)html+='<b'+attr+'>'+'1+2+3+4+'[j]+'</b>';
+   else if(row===7)html+='<b'+attr+'>'+chord.map(a=>'<span style="color:'+colors[a[0]]+'">'+finger[a[0]]+'</span>').join('')+'</b>';
+   else html+='<i'+attr+' style="--w:'+(.55+row*.29)+'px;--c:'+colors[row]+'">'+(note?'<em>'+note[1]+'</em>':'')+'</i>';
+  }
+ }
+ $('tab').innerHTML=html
+}
+$('song').onclick=()=>choose(3);
+$('part').onchange=$('loop').onchange=()=>choose(3);
 function choose(k){
  resetAll();n=k;document.querySelectorAll('nav button').forEach((b,j)=>b.classList.toggle('on',j===k));
+ const song=k===3;
+ $('song').classList.toggle('on',song);
+ $('modes').hidden=!song;
+ document.querySelector('details').hidden=document.querySelector('footer').hidden=song;
+ document.querySelector('h1').textContent=song?'Riders on the Storm':'Niezależność palców';
+ document.querySelector('h1+p').textContent=song?'The Doors · Uproszczony fragment · 4/4':'Puste struny · 4/4 · Standardowy strój';
+ document.querySelector('header span').textContent=song?'UTWÓR 01':'LEKCJA 01';
+ if(song){measure=Math.max(0,$('loop').selectedIndex-1);drawSong();return}
  $('hint').textContent=['Graj kciukiem E – D – A – D. Pilnuj równego pulsu.','Między uderzeniami kciuka dodaj strunę G palcem wskazującym.','Utrzymaj bas i dodaj kolejno G – B – e – B.'][n];
  $('tip').textContent=['Rozluźnij nadgarstek. Wysuń kciuk lekko przed pozostałe palce i szarp struny w stronę podłogi. Na „raz” zagraj grubą E, na „dwa” D, na „trzy” A, na „cztery” D.','Kciuk gra na liczby. Dokładnie w połowie między nimi, na każdy znak +, szarp G palcem wskazującym w kierunku wnętrza dłoni. Nie przyspieszaj basu.','Ustaw palec wskazujący nad G, środkowy nad B, serdeczny nad cienką e. Na znakach + graj kolejno I, M, A, M. Kciuk nadal gra na każdą liczbę.'][n];
  let html='';
@@ -46,19 +86,22 @@ function countBeat(i){
 }
 $('voice').onchange=()=>{if(!$('voice').checked)spoken?.stop()};
 function tick(){
+ if(n===3&&pos===0){if(advance&&!$('loop').selectedIndex)measure=(measure+1)%4;advance=false;drawSong()}
  if($('voice').checked&&pos%2===0)countBeat(pos/2);
  document.querySelectorAll('[data-j]').forEach(v=>v.classList.toggle('lit',+v.dataset.j===pos));
  if($('clicker').checked&&pos%2===0)tone(pos?950:1350,.048,.075);
- let x=patterns[n][pos];if(x!='-')tone(freq[x],1.65,.24);
- pos=(pos+1)%8;timer=setTimeout(tick,30000/+$('speed').value)
+ if(n===3){
+ for(const [string,fret] of notes(pos))tone(freq[string]*2**(+fret/12),string>=4?.9:2,string>=4?.17:.21)
+ }else{let x=patterns[n][pos];if(x!='-')tone(freq[x],1.65,.24);}
+ pos=(pos+1)%8;advance=pos===0;timer=setTimeout(tick,30000/+$('speed').value)
 }
 function pause(){spoken?.stop();if(running)elapsed+=(performance.now()-start)/1000;running=false;clearTimeout(timer);$('play').textContent='▶ Wznów'}
-function resetAll(){pause();pos=elapsed=0;$('play').textContent='▶ Start';document.querySelectorAll('.lit').forEach(v=>v.classList.remove('lit'));displayTime()}
+function resetAll(){pause();advance=false;pos=elapsed=0;if(n===3){measure=Math.max(0,$('loop').selectedIndex-1);drawSong()}$('play').textContent='▶ Start';document.querySelectorAll('.lit').forEach(v=>v.classList.remove('lit'));displayTime()}
 function displayTime(){let t=elapsed+(running?(performance.now()-start)/1000:0),max=+$('limit').value;if(max&&t>=max){pause();t=elapsed=max;pos=0;$('play').textContent='✓ Powtórz'}$('clock').textContent=Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');$('bar').max=max||60;$('bar').value=max?t:t%60}
 setInterval(displayTime,100);
 $('play').onclick=()=>{if(running)return pause();ctx??=new AudioContext();ctx.resume();if(+$('limit').value&&elapsed>=+$('limit').value)resetAll();running=true;start=performance.now();$('play').textContent='Ⅱ Pauza';tick()};
 $('reset').onclick=$('limit').onchange=resetAll;
 $('speed').oninput=()=>$('bpm').textContent=$('speed').value+' BPM';
 for(let id of ['plus','minus'])$(id).onclick=()=>{$('speed').value=+$('speed').value+(id==='plus'?5:-5);$('speed').oninput()};
-document.querySelectorAll('nav button').forEach((b,k)=>b.onclick=()=>choose(k));choose(0)
+document.querySelectorAll('nav button').forEach((b,k)=>b.onclick=()=>choose(k));choose(location.hash==='#riders'?3:0)
 </script></html>
