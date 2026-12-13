@@ -1,8 +1,17 @@
-<!doctype html><html lang=pl><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Fingerstyle • Lekcja 01</title>
+<!doctype html><html lang=pl><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" sizes="180x180" href="180.png"><link rel="icon" href="192.png"><meta name="theme-color" content="#101920"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Fingerstyle"><title>Fingerstyle • Lekcja 01</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:680px;background:#101920;color:#f6f1e7;font:16px system-ui;padding:24px 14px}header,section,nav{display:flex;justify-content:space-between;align-items:center;gap:6px}header{color:#86dfca;letter-spacing:2px;font:bold 13px monospace}h1{font-size:clamp(25px,6vw,36px);margin:24px 0 8px}p,footer{color:#bccbd3;line-height:1.55;font-size:14px}button,select{background:#22313c;color:inherit;border:0;border-radius:12px;padding:14px 8px;font:bold 14px system-ui;cursor:pointer}nav button{flex:1}button.on,#play{background:#91ead1;color:#102220}article{background:#192630;border-radius:18px;padding:16px 10px;margin:18px 0}#tab{display:grid;grid-template-columns:22px repeat(8,1fr);text-align:center;font:bold 16px monospace}i,b{height:34px;display:grid;place-items:center;position:relative;font-style:normal}i:before{content:'';position:absolute;width:100%;height:var(--w);background:#637381}em{z-index:1;font-style:normal;background:var(--c);color:#15222c;border-radius:50%;width:24px;line-height:24px}.lit{background:#ffffff20;outline:1px solid #ffffff36}.lit em{box-shadow:0 0 12px var(--c);transform:scale(1.13)}small{font-size:12px}input{accent-color:#91ead1;min-width:40px;width:100%}#play{flex:1;font-size:18px}section{margin:14px 0}strong{white-space:nowrap}progress{width:100%;height:6px;accent-color:#91ead1}footer{margin-top:22px}a{color:#91ead1}
 </style>
-<header>♫ FINGERSTYLE <span>LEKCJA 01</span></header>
+<header><img src="180.png" width="36" height="36" alt="" style="border-radius:8px"> FINGERSTYLE <span>LEKCJA 01</span><button id="install" hidden>Zainstaluj</button></header>
+<script>
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js');
+const installButton=document.getElementById('install');
+window.addEventListener('beforeinstallprompt',e=>{
+ e.preventDefault();installButton.hidden=false;
+ installButton.onclick=()=>{installButton.hidden=true;e.prompt()};
+});
+window.addEventListener('appinstalled',()=>installButton.hidden=true);
+</script>
 <h1>Niezależność palców</h1><p>Puste struny · 4/4 · Standardowy strój</p>
 <nav><button>1. Kciuk</button><button>2. P + I</button><button>3. PIMA</button></nav>
 <p id=hint></p><article><div id=tab></div><section id=legend></section></article><details open><summary style="color:#91ead1;cursor:pointer">Jak grać?</summary><p id=tip></p></details>
