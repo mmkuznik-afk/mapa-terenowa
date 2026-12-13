@@ -1,0 +1,27 @@
+{
+  "name": "Mapa TEST",
+  "short_name": "Mapa TEST",
+  "description": "Wersja testowa mapy terenowej z osobnymi danymi.",
+  "lang": "pl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#e9e7e0",
+  "theme_color": "#07545B",
+  "icons": [
+    {
+      "src": "ikona-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "ikona-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "id": "./"
+}
