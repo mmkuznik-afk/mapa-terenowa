@@ -28,10 +28,13 @@ button,select,input,textarea{font:inherit;color:inherit}
 .err{background:#fcebeb;color:#791f1f;border-radius:8px;padding:8px 12px;margin-top:12px}
 /* mapa na cały ekran */
 #mapa{position:fixed;inset:0;background:#ede1c1 radial-gradient(ellipse at 50% 45%,#f6e8cd 0%,#eddfbe 60%,#e3d1aa 100%);touch-action:none;-webkit-user-select:none;user-select:none;color-scheme:light}
-#mapa svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* 22.12: rysunek mapy wystaje 30% poza ekran z każdej strony (ZAPAS), żeby przy przesuwaniu nie odsłaniać pustego brzegu */
+#mapa{overflow:hidden}
+#mapa svg{position:absolute;left:-30%;top:-30%;width:160%;height:160%;display:block;will-change:transform;transform-origin:50% 50%}
 .w{fill:transparent;stroke:#a19f94;stroke-width:.7}
-.w.plan{fill-opacity:.3;stroke-width:2.2}
-.w.wyk{fill-opacity:.82;stroke:#333;stroke-width:.9}
+/* 22.12: oba stany mają ten sam jasny kolor; wykonane są kreskowane (wzór kr… z koloruj()), do wykonania gładkie z grubszą obwódką */
+.w.plan{fill-opacity:.72;stroke-width:2.6}
+.w.wyk{stroke-width:1.6}
 /* linia oddziałowa, stary styl (leśniczy 8.11): czarna obwódka, w środku na przemian czarny i biały odcinek po ok. 4 mm (15 px); czarne odcinki to sama obwódka, białe leżą na niej */
 .oddz{fill:none;stroke:#000;stroke-width:4.2}
 .oddz2{fill:none;stroke:#f6e9d0;stroke-width:2;stroke-dasharray:15 15}
@@ -247,6 +250,13 @@ const NAZWY = {TWP:'trzebież wczesna', TPP:'trzebież późna', IB:'rębnia zup
 // kolory czynności: nasycone i od siebie dalekie (leśniczy 8.10: „bardziej wyraźne”), rozróżnialne także na wydruku;
 // kolejność tak, żeby pierwsze wybrane czynności dostały najbardziej odmienne barwy
 const PALETA = ['#e6194b','#1f5fe0','#2ca02c','#ff7f0e','#9b1fc2','#00a6c7','#e8c500','#d61fa8','#8b4a14','#0b2a8a','#7fbf00','#7a0019'];
+// 22.12: stały kolor czynności, niezależny od kolejności zaznaczania (wcześniej po ponownym otwarciu mapy barwy się zamieniały);
+// jasne, dobrane obliczeniowo: jak najdalej od siebie, od tła i od barw zajętych (zaznaczenie, GPS, moje obiekty, kropki PK)
+const KOL_CZ = {TWP:'#ff929d', TPP:'#73affe', IB:'#ff5902', IIA:'#04db43', IIIA:'#16ffd1', CP:'#f2a601', CW:'#c85ffe', PIEL:'#d2f32f',
+  'MA-PORZ':'#99a25d', 'ODN-GLEB':'#ed90f4', 'NAT-WPG':'#1efe75', 'ODN-POR':'#90cbc8', POPR:'#3ca9bb', 'O-PROGNŚ':'#f962c2', 'O-PROGNF':'#fed02c',
+  'O-PROGND':'#d7b7ed', 'O-GRODZN':'#8ef58d', 'O-GRODZS':'#a885e4', 'O-GRODZR':'#83ca20', 'O-ZGRYZD':'#db853b', 'O-REMIZSR':'#18b97e',
+  'P-PORZ':'#fa586d', 'P-PASYS':'#a7c870', 'OP-BUDKIS':'#bf87a1'};
+const KOL_INNE = Object.values(KOL_CZ).slice(8);   // czynność spoza listy: kolor wyliczony z jej kodu, więc też zawsze ten sam
 const GATUNKI = {SO:'#e9c46a', SOS:'#e9c46a', DB:'#9c6644', BK:'#6a994e', BRZ:'#9ad1d4', MD:'#2a9d8f', LP:'#f4a261', OL:'#457b9d', OS:'#b8b8ff', GB:'#90a955', JW:'#cb997e', KL:'#e76f51', JS:'#bc6c25', DG:'#386641', SW:'#52796f'};
 const SKALE = [1000,2000,2500,3000,4000,5000,6000,7500,10000,12500,15000,20000,25000,30000,40000,50000,60000,75000,100000];
 const NAPISY = [2.1, 2.6, 3.2];   // mm na papierze: małe / średnie / duże
@@ -696,7 +706,9 @@ let KARTA = null, ARK = '';
 const LS = 'mapaTerenTest.v1';
 function zapiszUst(){ try { localStorage.setItem(LS, JSON.stringify({rok:ST.rok, cz:[...ST.cz.keys()], status:ST.status, pk:ST.pk, gr:ST.gr, grNr:ST.grNr, moje:ST.moje, bud:ST.bud, zew:ST.zew, szk:[...ST.szk], pz:[...ST.pz]})); } catch (e) {} }
 function wczytajUst(){ try { return JSON.parse(localStorage.getItem(LS) || 'null'); } catch (e) { return null; } }
-function kolorCz(cz){ return PALETA[ST.cz.get(cz) % PALETA.length]; }
+function kolorCz(cz){ if (KOL_CZ[cz]) return KOL_CZ[cz]; let h = 0; for (const c of cz) h = (h * 31 + c.codePointAt(0)) >>> 0; return KOL_INNE[h % KOL_INNE.length]; }
+const ciemniej = k => '#' + [1, 3, 5].map(i => Math.round(parseInt(k.slice(i, i + 2), 16) * .58).toString(16).padStart(2, '0')).join('');   // obwódka i kreski: ten sam odcień, ciemniejszy
+const kreskiCss = k => `repeating-linear-gradient(135deg,${ciemniej(k)} 0 1.5px,${k} 1.5px 5px)`;   // próbka „wykonane” w legendzie
 
 // ---- WGS84 → PL-1992 (EPSG:2180): odwzorowanie Gaussa-Krügera, szereg Krügera do n^4 (dokładność poniżej mm) ----
 function do1992(lat, lon){
@@ -876,7 +888,7 @@ function budujUklad(){
   KARTA = null; ARK = '';
   document.getElementById('app').innerHTML = `
   <div id='mapa'><svg id='svg' xmlns='http://www.w3.org/2000/svg' preserveAspectRatio='xMidYMid meet'>
-    <defs><clipPath id='granica'>${G.les.map(f => `<path d='${f.d}'/>`).join('')}</clipPath></defs>
+    <defs><clipPath id='granica'>${G.les.map(f => `<path d='${f.d}'/>`).join('')}</clipPath></defs><defs id='kreski'></defs>
     <g id='l-pzS' clip-path='url(#granica)'></g><g id='l-wydz'></g><g id='l-pzO' clip-path='url(#granica)'></g><g id='l-szkP'></g><g id='l-cieki' clip-path='url(#granica)'></g><g id='l-drogi' clip-path='url(#granica)'></g><g id='l-pzD' clip-path='url(#granica)'></g>
     <g id='l-oddz'></g><g id='l-les'></g><g id='l-szkL'></g><g id='l-war'></g><g id='l-sel'></g><g id='l-szkD'></g><g id='l-pzI'></g><g id='l-gr'></g><g id='l-pk'></g><g id='l-moje'></g><g id='l-wyb'></g><g id='l-mier'></g>
     <g id='l-labW' class='lab'></g><g id='l-grLab' class='lab lab-g'></g><g id='l-mojeLab' class='lab lab-m'></g><g id='l-labO' class='lab lab-o'></g><g id='l-not'></g><g id='l-bud'></g><g id='l-cel'></g><g id='l-gps'></g>
@@ -978,7 +990,7 @@ async function pkPrzywroc(){
 }
 
 // ---- kolorowanie zabiegów roku -----------------------------------------------------------
-// wykonane = pełny kolor, do wykonania = blady z obwódką; przy kilku czynnościach na wydzieleniu kolor bierze pierwsza wybrana
+// 22.12: wykonane = kreskowane, do wykonania = gładkie, kolor ten sam; przy kilku czynnościach na wydzieleniu kolor bierze pierwsza wybrana
 function pozRoku(){ return M.poz.filter(p => p.rok === ST.rok); }
 function wybrane(){
   const out = new Map();
@@ -990,19 +1002,27 @@ function wybrane(){
   return out;
 }
 function koloruj(){
-  const wyb = wybrane();
+  const wyb = wybrane(), nr = new Map([...ST.cz.keys()].map((c, i) => [c, i])), gora = [];
+  document.getElementById('kreski').innerHTML = [...nr].map(([c, i]) => { const k = kolorCz(c);
+    return `<pattern id='kr${i}' width='9' height='9' patternUnits='userSpaceOnUse'><rect width='9' height='9' fill='${k}' fill-opacity='.72'/><path d='M1.5 0V9' stroke='${ciemniej(k)}' stroke-width='2.4'/></pattern>`; }).join('');
   for (const f of G.wydz){
     const l = wyb.get(f.k);
     if (!l){ f.el.setAttribute('class', 'w'); f.el.style.fill = ''; f.el.style.stroke = ''; continue; }
     l.sort((a, b) => ST.cz.get(a.cz) - ST.cz.get(b.cz));
     const kol = kolorCz(l[0].cz), wyk = l.some(p => stanPoz(p) === 'wyk');
     f.el.setAttribute('class', 'w ' + (wyk ? 'wyk' : 'plan'));
-    f.el.style.fill = kol; f.el.style.stroke = wyk ? '' : kol;
+    f.el.style.fill = wyk ? `url(#kr${nr.get(l[0].cz)})` : kol; f.el.style.stroke = ciemniej(kol);
+    gora.push([wyk ? 0 : 1, f.el]);
   }
+  // pokolorowane na wierzch, do wykonania najwyżej: wcześniej sąsiad rysowany później zakrywał połowę obwódki
+  const lw = document.getElementById('l-wydz'); gora.sort((a, b) => a[0] - b[0]).forEach(g => lw.appendChild(g[1]));
+  kreskiSkala();
   legenda(wyb);
 }
+// kreski stałej gęstości na ekranie: wzór jest w metrach mapy, więc po zmianie zoomu trzeba go przeskalować
+function kreskiSkala(){ for (const p of document.querySelectorAll('#kreski pattern')) p.setAttribute('patternTransform', `scale(${V.m.toFixed(4)}) rotate(45)`); }
 // podpowiedzi na dolnym pasku (5.11, v19): tylko przy pierwszych 3 uruchomieniach mapy, potem pasek pokazuje same kolory
-const PODP = (() => { try { const n = +(localStorage.getItem('mapa-test-podp') || 0) + 1; localStorage.setItem('mapa-test-podp', n); return n <= 3; } catch (e) { return true; } })();
+const PODP = (() => { try { const n = +(localStorage.getItem('mapa-test-podp2') || 0) + 1; localStorage.setItem('mapa-test-podp2', n); return n <= 3; } catch (e) { return true; } })();
 function legenda(wyb){
   const el = document.getElementById('leg'), ile = {};
   let pozaMapa = 0;
@@ -1011,13 +1031,13 @@ function legenda(wyb){
   document.getElementById('ileCz').textContent = ST.cz.size ? '(' + ST.cz.size + ')' : '';
   el.innerHTML = cz.length
     ? cz.map(c => `<span class='k'><span class='kw' style='background:${kolorCz(c)}'></span><b>${esc(c)}</b> ${ile[c]}</span>`).join('') +
-      (PODP ? `<span class='op'>· pełny = wykonane, blady = do wykonania${pozaMapa ? ` · ${pozaMapa} poz. na całe oddziały/leśnictwo` : ''}</span>` : '')
+      (PODP ? `<span class='op'>· kreskowane = wykonane, gładkie = do wykonania${pozaMapa ? ` · ${pozaMapa} poz. na całe oddziały/leśnictwo` : ''}</span>` : '')
     : ST.cz.size ? `<span class='op'>W ${ST.rok} brak wybranych zabiegów.</span>` : PODP ? `<span class='op'>Dotknij „Zabiegi”, żeby pokolorować mapę.</span>` : '';
   el.innerHTML += legSzk() + legPacz();
 }
 function ustawRok(r){ ST.rok = r; const s = document.getElementById('rok'); if (s) s.value = r; koloruj(); zapiszUst(); if (ARK === 'zab') panelZabiegi(); if (ARK === 'karta') rysujKarte(); }
 function rokKrok(d){ const i = M.lata.indexOf(ST.rok) + d; if (i >= 0 && i < M.lata.length) ustawRok(M.lata[i]); }
-function wolnyKolor(){ const z = new Set(ST.cz.values()); let i = 0; while (z.has(i)) i++; return i; }
+function wolnyKolor(){ return Math.max(-1, ...ST.cz.values()) + 1; }   // 22.12: już tylko kolejność zaznaczenia (pierwszeństwo przy kilku czynnościach), zgodna z zapisaną w ustawieniach
 function przelCz(c){ if (ST.cz.has(c)) ST.cz.delete(c); else ST.cz.set(c, wolnyKolor()); koloruj(); zapiszUst(); panelZabiegi(); }
 function przelDzial(typ){
   const kody = [...new Set(pozRoku().filter(p => p.typ === typ).map(p => p.cz))].sort(nat);
@@ -1064,6 +1084,7 @@ function panelZabiegi(){
   }
   if (!pr.length) h.push(`<p class='nota'>W paczce nie ma planu na ${ST.rok}.</p>`);
   h.push(`<div style='margin-top:12px'><button class='btn' onclick='wyczysc()'>Wyczyść wybór</button></div>
+    <p class='nota'><span class='kw' style='background:#73affe'></span> gładkie = do wykonania, <span class='kw' style='background:${kreskiCss('#73affe')}'></span> kreskowane = wykonane.</p>
     <p class='nota'>„Wykonane” = w paczce jest jakiekolwiek wykonanie tej pozycji (jak na mapie przenośnej). Dokładne ilości są na karcie wydzielenia.</p>`);
   otworzArk('zab', h.join(''));
 }
@@ -1144,15 +1165,37 @@ function rysujSel(){
 
 // ---- widok: przesuwanie palcem, szczypanie, kółko myszy -----------------------------------------
 function rozmiar(){ const r = document.getElementById('mapa').getBoundingClientRect(); return {l:r.left, t:r.top, w:r.width || window.innerWidth || 400, h:r.height || window.innerHeight || 700}; }
-let odswiezZaplanowane = false;
+// 22.12: w trakcie gestu przesuwany i skalowany jest gotowy obraz (transform), a pełne rysowanie idzie dopiero po zatrzymaniu
+// albo gdy zabraknie zapasu za krawędzią ekranu; wcześniej każdy ruch palca zmieniał viewBox i rysował całą mapę od nowa
+const ZAPAS = .3;   // taki sam jak w stylu #mapa svg
+let BAZA = null, rysujZa = null, GPSR = null;   // BAZA: widok, dla którego mapa jest narysowana; GPSR: ostatnio narysowana pozycja GPS
+function rysujWidok(svg, r){
+  clearTimeout(rysujZa); rysujZa = null;
+  const k = 1 + 2 * ZAPAS, w = r.w * V.m * k, h = r.h * V.m * k;
+  svg.style.transform = '';
+  svg.setAttribute('viewBox', `${(V.cx - w / 2).toFixed(2)} ${(-V.cy - h / 2).toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)}`);
+  const skala = !BAZA || BAZA.svg !== svg || BAZA.m !== V.m;
+  BAZA = {svg, cx:V.cx, cy:V.cy, m:V.m, w:r.w, h:r.h};
+  if (skala) podpisy();
+  GPSR = GPS.p; rysujGps();
+}
 function ustawWidok(){
   const sk=document.getElementById('skala');
   if(sk && V.m>0){const p=10**Math.floor(Math.log10(100*V.m)), n=[5,2,1].find(x=>x*p<=100*V.m)*p;
     sk.style.width=n/V.m+'px';sk.textContent=n>=1000?n/1000+' km':+n.toPrecision(3)+' m';}
   const svg = document.getElementById('svg'); if (!svg) return;
-  const r = rozmiar(), w = r.w * V.m, h = r.h * V.m;
-  svg.setAttribute('viewBox', `${(V.cx - w / 2).toFixed(2)} ${(-V.cy - h / 2).toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)}`);
-  if (!odswiezZaplanowane){ odswiezZaplanowane = true; requestAnimationFrame(() => { odswiezZaplanowane = false; podpisy(); rysujGps(); }); }
+  const r = rozmiar();
+  if (BAZA && BAZA.svg === svg && BAZA.w === r.w && BAZA.h === r.h){
+    const s = BAZA.m / V.m, dpr = window.devicePixelRatio || 1, px = v => Math.round(v * dpr) / dpr;
+    const dx = px((BAZA.cx - V.cx) / V.m), dy = px((V.cy - BAZA.cy) / V.m), z = (.5 + ZAPAS) * s - .5;   // z: ile obrazu zostało poza ekranem
+    if (s < 3 && Math.abs(dx) <= r.w * z && Math.abs(dy) <= r.h * z){
+      svg.style.transform = `translate3d(${dx}px,${dy}px,0) scale(${s.toFixed(5)})`;
+      if (GPS.p !== GPSR){ GPSR = GPS.p; rysujGps(); }
+      clearTimeout(rysujZa); rysujZa = setTimeout(() => { const e = document.getElementById('svg'); if (e) rysujWidok(e, rozmiar()); }, s === 1 ? 300 : 140);
+      return;
+    }
+  }
+  rysujWidok(svg, r);
 }
 // napisy w stałym rozmiarze na ekranie; litery wydzieleń dopiero po przybliżeniu
 function podpisy(){
@@ -1183,6 +1226,7 @@ function podpisy(){
   const od2 = document.querySelector('#l-oddz .oddz2'), od1 = document.querySelector('#l-oddz .oddz');
   if (od2 && od1){ const t = Math.min(1, Math.max(0, (3 - V.m) / 1.5)); od1.style.strokeWidth = (1.6 + 2.6 * t).toFixed(2); od2.style.strokeWidth = (2 * t).toFixed(2); od2.style.display = t < .05 ? 'none' : ''; od2.style.strokeDasharray = `${(15 * V.m).toFixed(3)} ${(15 * V.m).toFixed(3)}`; }
   const pzi = document.getElementById('l-pzI'); if (pzi) pzi.style.display = V.m < 4 ? '' : 'none';   // składnice i mijanki po przybliżeniu
+  kreskiSkala();
   rysujSzkDyn();
 }
 const ogr = m => Math.min(60, Math.max(.08, m));
