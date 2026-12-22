@@ -234,6 +234,7 @@ button,select,input,textarea{font:inherit;color:inherit}
 <script>
 // ---- wspólne z mapą przenośną (mapa-przenosna.html, stan z 16.10.2026): czytniki, model, karta wydzielenia ----
 'use strict';
+const WERSJA = 'v3';   // 22.12: widoczna na znaczku TEST; podnosić razem z CACHE w test/sw.js
 const KOLCZYN = '';   // leśnictwo z paczki: najczęstszy adres w f_arodes
 const NAZWY_LESN = {};   // nazwa z paczki (f_forest_range)
 let LESN = KOLCZYN;
@@ -905,7 +906,7 @@ function budujUklad(){
     <button onclick='dopasuj(G.bb)' aria-label='Całe leśnictwo'><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9V3H9 M15 3H21V9 M21 15V21H15 M9 21H3V15"/></svg></button><button id='bGps' onclick='gpsPrzelacz()' aria-label='Moja pozycja'><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1V5 M12 19V23 M1 12H5 M19 12H23 M20 12A8 8 0 1 1 4 12A8 8 0 1 1 20 12 M14 12A2 2 0 1 1 10 12A2 2 0 1 1 14 12"/></svg></button>
     <button id='bMier' onclick='mierzPrzelacz()' aria-label='Pomiar długości i powierzchni'><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 16L16 2L22 8L8 22Z M6 12L9 15 M10 8L13 11 M14 4L17 7"/></svg></button>
     <button id='bBud' onclick='budTutaj()' aria-label='Budka lęgowa w mojej pozycji'><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10L12 2L22 10 M5 8V21H19V8 M15 12A3 3 0 1 1 9 12A3 3 0 1 1 15 12 M11 18H13"/></svg></button></div>
-  <div class='dol'><div id='mTest'><b>TEST</b><span id='skala'></span></div><div id='mier' class='mier'></div><div id='cel' class='cel' onclick='celPokaz()'></div><div id='gdzie' class='gdzie' onclick='if(GPS.k)otworzKarte(GPS.k)'></div><div id='leg' class='leg'></div></div>
+  <div class='dol'><div id='mTest'><b>TEST ${WERSJA}</b><span id='skala'></span></div><div id='mier' class='mier'></div><div id='cel' class='cel' onclick='celPokaz()'></div><div id='gdzie' class='gdzie' onclick='if(GPS.k)otworzKarte(GPS.k)'></div><div id='leg' class='leg'></div></div>
   <div id='ark' class='ark'><div class='uchwyt' onclick='zamknijArk()'></div><button class='x' onclick='zamknijArk()' aria-label='Zamknij'>×</button><div id='arkT'></div></div>`;
   rysujPodklad();
   rysujPacz(); rysujWarstwy(); rysujMoje(); rysujMier(); rysujSzk(); rysujCel(); rysujNot(); rysujBud();
@@ -2156,14 +2157,25 @@ async function importuj(pliki){
 
 // ---- tryb offline: na stronie https pliki strony zostają w telefonie (sw.js); paczka i tak jest tylko lokalna ----
 if ('serviceWorker' in navigator && location.protocol === 'https:'){
-  navigator.serviceWorker.register('sw.js').catch(e => console.warn('sw', e));
+  let rej = null, spr = Date.now(), czeka = false;
+  navigator.serviceWorker.register('sw.js').then(r => rej = r).catch(e => console.warn('sw', e));
   // nowa wersja (5.11, v19): gdy świeżo pobrany sw.js przejmie stronę, przeładuj raz — koniec z „otwórz dwa razy”.
   // Pierwsza instalacja (brak poprzedniego) nie przeładowuje; w trakcie pomiaru też nie, żeby nie zgubić punktów.
   const bylSw = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (!bylSw || window.PRZEL) return;
-    if (typeof MI !== 'undefined' && MI.on && MI.pts.length){ pokazGdzie('Nowa wersja mapy wejdzie przy następnym otwarciu.'); return; }
+    if (bylSw) wejdz();
+  });
+  // 22.12: nie przeładowuj w trakcie pomiaru, z włączonym GPS ani przy otwartej karcie (niezapisana notatka) — wtedy przy następnym powrocie do mapy
+  const wejdz = () => {
+    if (window.PRZEL) return;
+    if (MI.on || GPS.id != null || ARK){ czeka = true; pokazGdzie('Nowa wersja mapy wejdzie przy następnym otwarciu.'); return; }
     window.PRZEL = true; location.reload();
+  };
+  // 22.12: powrót z pulpitu nie otwiera strony od nowa, więc telefon nie szukał nowej wersji i zostawała stara; sprawdzam najwyżej raz na minutę
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible') return;
+    if (czeka){ wejdz(); return; }
+    if (rej && Date.now() - spr > 60000){ spr = Date.now(); rej.update().catch(() => {}); }
   });
 }
 
