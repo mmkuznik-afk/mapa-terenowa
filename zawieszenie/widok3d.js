@@ -187,6 +187,9 @@ const P3 = {
     przes: {lacznik: .6}},
 };
 const LEWO = v(-.79, 0, .62);
+P3.skret = {os: [v(.56, .22, 0), A(1)], cz: ['kolo', 'nakPol', 'zacisk', 'tarcza', 'zwrotnica', 'piasta', 'lozysko', 'pierscien', 'sruby', 'przewod', 'amort', 'sprezyna', 'oslona', 'gniazdo', 'nakTlocz'],
+  drazek: {id: 'koncowka', p: v(.5, .425, -.14)}};
+P3.obrot = {os: [v(0, WY, 0), v(1, WY, 0)], cz: ['kolo', 'nakPol', 'tarcza', 'piasta', 'polos']};
 const rozb = {oslona: [.08, .1], sprezyna: [.17, .02], gniazdo: [.15, .27], mocGorne: [.18, .36], nakTlocz: [.2, .44]};
 P3.m3.rozbiorka = Object.fromEntries(Object.entries(rozb).map(([id, [s, y]]) => [id, LEWO.clone().multiplyScalar(s).add(v(0, y, 0)).toArray()]));
 P3.m3.sworzen = {wahacz: [0, -.05, 0]};
@@ -250,6 +253,8 @@ const T3 = {
     przes: {lacznik: .5}},
 };
 
+T3.obrot = {os: [v(0, WY, 0), v(1, WY, 0)], cz: ['kolo', 'nakPol', 'tarcza', 'piasta', 'polos']};
+
 /* ---------- scena ---------- */
 const kont = document.getElementById('widok3d'), cv = document.getElementById('c3d'), etyk = document.getElementById('etyk3d');
 let renderer;
@@ -272,7 +277,7 @@ ster.addEventListener('change', () => potrzeba());
 const przekroj = new THREE.Plane(v(0, 0, -1), 0);
 
 let D = null, korzen = null, czesci = {}, bazaUg = 0, nrRys = 0, aktywny = false;
-const stan3 = {przek: false, izol: false, ug: 0};
+const stan3 = {przek: false, izol: false, ug: 0, anim: null, t: 0};
 
 function zbuduj() {
   const s = Z.stan(); D = s.os === 'P' ? P3 : T3;
@@ -305,21 +310,30 @@ function cele(kroki, k) { const s = Z.stan(), defs = Z.czesci2d(), poz = {}, zdj
 
 function odswiez(natych) {
   if (!D || !aktywny) return;
-  const s = Z.stan(), {poz, zdj} = cele(s.kroki, s.k), akt = new Set(s.ostatni ? s.ostatni.cz : []);
+  const s = Z.stan(), {poz, zdj} = cele(s.kroki, s.k), akt = new Set(s.pods || (s.ostatni ? s.ostatni.cz : []));
   for (const id in czesci) { const r = czesci[id]; r.userData.cel.copy(poz[id]); if (natych) r.position.copy(poz[id]);
     const zd = !!zdj[id], wyb = s.wybrana === id, ak = akt.has(id), duch = (zd && !ak) || (stan3.izol && s.wybrana && !wyb);
     r.visible = !(zd && s.ukryj && !ak);
     r.userData.geo.traverse(o => { if (!o.isMesh) return; const m = o.material;
       m.transparent = duch; m.opacity = duch ? (stan3.izol && s.wybrana && !wyb ? .07 : .2) : 1; m.depthWrite = !duch;
       m.emissive.setHex(wyb ? 0x08387a : ak ? 0x6a2c00 : o.userData.mat0.e); m.needsUpdate = true; }); }
-  const zl = s.k === 0; document.getElementById('ug3d').disabled = !zl; if (!zl && stan3.ug) { stan3.ug = 0; document.getElementById('ug3d').value = 0; }
-  ugnij(); etykiety(); potrzeba();
+  const zl = s.k === 0 && !stan3.anim; document.getElementById('ug3d').disabled = !zl; if (!zl && stan3.ug) { stan3.ug = 0; document.getElementById('ug3d').value = 0; }
+  zastosujRuch(); etykiety(); potrzeba();
 }
 
 /* ---------- ugięcie zawieszenia (tylko po złożeniu) ---------- */
-function ugnij() { const U = D.ugiecie, dy = stan3.ug;
-  for (const id in czesci) { const r = czesci[id].userData.ruch; r.position.set(0, 0, 0); r.quaternion.identity(); r.scale.set(1, 1, 1);
-    r.children[0].position.set(0, 0, 0); const k = r.children[0].userData.korpus; if (k) k.position.set(0, 0, 0); }
+function zerujRuch() { for (const id in czesci) { const r = czesci[id].userData.ruch; r.position.set(0, 0, 0); r.quaternion.identity(); r.scale.set(1, 1, 1);
+    r.children[0].position.set(0, 0, 0); const k = r.children[0].userData.korpus; if (k) k.position.set(0, 0, 0); } }
+function obrocWokol(id, p1, p2, kat) { const c = czesci[id]; if (!c) return; const os = p2.clone().sub(p1).normalize(), r = c.userData.ruch;
+  r.position.copy(p1); r.quaternion.setFromAxisAngle(os, kat); r.children[0].position.copy(p1).negate(); }
+function skrec(kat) { const S = D.skret; if (!S) return; const [p1, p2] = S.os;
+  for (const id of S.cz) obrocWokol(id, p1, p2, kat);
+  const d = czesci[S.drazek.id]; if (d) { const q = new THREE.Quaternion().setFromAxisAngle(p2.clone().sub(p1).normalize(), kat);
+    const nowy = S.drazek.p.clone().sub(p1).applyQuaternion(q).add(p1); d.userData.ruch.position.set(nowy.x - S.drazek.p.x, 0, 0); } }
+function obroc(kat) { const O = D.obrot; for (const id of O.cz) obrocWokol(id, O.os[0], O.os[1], kat); }
+function zastosujRuch() { zerujRuch(); const a = stan3.anim, t = stan3.t;
+  if (a === 'ug') ugnij(Math.sin(t * 2.2) * .05); else if (a === 'skret') skrec(Math.sin(t * 1.4) * .5); else if (a === 'obrot') obroc(-t * 3); else ugnij(stan3.ug); }
+function ugnij(dy) { const U = D.ugiecie;
   if (!dy) return;
   for (const id of U.sztywne) if (czesci[id]) czesci[id].userData.ruch.position.y = dy;
   for (const id of U.pol) if (czesci[id]) czesci[id].userData.ruch.position.y = dy * .5;
@@ -339,13 +353,13 @@ function ustawPrzekroj() { if (!korzen) return; korzen.traverse(o => { if (o.isM
 
 /* ---------- podpisy ---------- */
 const wp = new THREE.Vector3();
-function etykiety() { const s = Z.stan(), defs = Z.czesci2d(), {zdj} = cele(s.kroki, s.k), akt = new Set(s.ostatni ? s.ostatni.cz : []);
+function etykiety() { const s = Z.stan(), defs = Z.czesci2d(), {zdj} = cele(s.kroki, s.k), akt = new Set(s.pods || (s.ostatni ? s.ostatni.cz : []));
   let h = ''; for (const id in czesci) { const pok = akt.has(id) || s.wybrana === id || (s.podpisy === 'wsz' && !zdj[id]); if (!pok || !czesci[id].visible) continue;
     h += `<div class="l3${s.wybrana === id ? ' wyb' : ''}" data-id="${id}">${(defs[id] && defs[id].n || id).replace(/[&<>]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;'}[c]))}</div>`; }
   etyk.innerHTML = h; pozEtyk(); }
 function pozEtyk() { const W = cv.clientWidth, H = cv.clientHeight;
   for (const el of etyk.children) { const c = czesci[el.dataset.id]; if (!c) continue; const l = D.cz[el.dataset.id].lab;
-    wp.set(l[0], l[1], l[2]); c.userData.ruch.localToWorld(wp); c.localToWorld(wp); wp.project(kamera);
+    wp.set(l[0], l[1], l[2]); c.userData.ruch.children[0].localToWorld(wp); wp.project(kamera);
     const pol = el.offsetWidth / 2 + 4, x = Math.max(pol, Math.min(W - pol, (wp.x + 1) / 2 * W)), y = Math.max(28, Math.min(H - 4, (1 - wp.y) / 2 * H)); el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-130%)`; el.style.display = wp.z < 1 ? '' : 'none'; } }
 
 /* ---------- pętla rysowania (tylko gdy coś się zmienia: oszczędza baterię) ---------- */
@@ -354,9 +368,10 @@ function potrzeba() { if (!czeka && aktywny) { if (!ruchTrwa) ost = performance.
 let ruchTrwa = false;
 function klatka(t) { czeka = false; const dt = Math.min(.3, (t - ost) / 1000 || .016); ost = t; let ruch = false; const wsp = 1 - Math.exp(-dt * 4.5);
   for (const id in czesci) { const r = czesci[id], c = r.userData.cel; if (r.position.distanceToSquared(c) > 1e-8) { if (r.position.distanceToSquared(c) < 2e-7) r.position.copy(c); else { r.position.lerp(c, wsp); ruch = true; } } }
+  if (stan3.anim) { stan3.t += dt; zastosujRuch(); }
   const zm = ster.update();
   renderer.render(scena, kamera); pozEtyk();
-  ruchTrwa = ruch || zm; if (ruchTrwa) potrzeba(); }
+  ruchTrwa = ruch || zm || !!stan3.anim; if (ruchTrwa) potrzeba(); }
 function rozmiar() { const w = kont.clientWidth, h = kont.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); kamera.aspect = w / h; kamera.updateProjectionMatrix(); potrzeba(); }
 new ResizeObserver(rozmiar).observe(kont);
 
@@ -376,11 +391,15 @@ $('bPrzek').onclick = () => { stan3.przek = !stan3.przek; $('bPrzek').textConten
 $('bIzol').onclick = () => { stan3.izol = !stan3.izol; $('bIzol').textContent = 'Tylko wybrana: ' + (stan3.izol ? 'wł.' : 'wył.'); $('bIzol').classList.toggle('on', stan3.izol);
   if (stan3.izol && !Z.stan().wybrana) $('ug3dInfo').textContent = 'Dotknij części, żeby ją wybrać.'; odswiez(); };
 $('bStart').onclick = widokStartowy;
-$('ug3d').oninput = e => { stan3.ug = +e.target.value / 1000; $('ug3dInfo').textContent = stan3.ug ? `${stan3.ug > 0 ? 'ugięcie' : 'odbicie'} ${Math.abs(e.target.value)} mm` : ''; ugnij(); potrzeba(); };
+$('ug3d').oninput = e => { stan3.ug = +e.target.value / 1000; $('ug3dInfo').textContent = stan3.ug ? `${stan3.ug > 0 ? 'ugięcie' : 'odbicie'} ${Math.abs(e.target.value)} mm` : ''; zastosujRuch(); potrzeba(); };
 
 window.W3 = {_dbg: () => Object.fromEntries(Object.entries(czesci).map(([id, c]) => { const bb = new THREE.Box3().setFromObject(c); return [id, bb.min.toArray().map(x => +x.toFixed(2)).concat(bb.max.toArray().map(x => +x.toFixed(2)))]; })),
   pokaz(on) { aktywny = on; if (on) { if (!D || D !== (Z.stan().os === 'P' ? P3 : T3)) zbuduj(); rozmiar(); odswiez(); } },
   przebuduj() { D = null; if (aktywny) zbuduj(); },
   odswiez: () => odswiez(),
+  lekcja({ruch, przek}) { stan3.anim = (ruch === 'skret' && !D.skret) ? 'ug' : (ruch || null); stan3.t = 0;
+    if (przek !== null && przek !== undefined && przek !== stan3.przek) $('bPrzek').click();
+    if (stan3.anim) { stan3.ug = 0; $('ug3d').value = 0; $('ug3dInfo').textContent = ''; }
+    odswiez(); },
 };
 Z.gotowe3d && Z.gotowe3d();

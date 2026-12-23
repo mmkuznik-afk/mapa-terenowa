@@ -58,6 +58,16 @@ select.zad{font-size:16px;padding:9px 10px;border:1px solid var(--line);border-r
 .tabcz input{width:100%;min-width:130px}
 .tabcz tr.wyb{background:var(--acc-bg)}
 .hid{display:none!important}
+body.tJak .napr,body.tNapr .jak{display:none!important}
+.tryb{margin-top:10px;width:100%}.tryb button{flex:1}
+.lek h3{margin:2px 0 6px;font-size:18px}
+.lek p{margin:6px 0;font-size:16px;line-height:1.5}
+.chipy{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 12px;min-height:40px;cursor:pointer;font-size:14px}
+.chip.on{background:var(--acc);border-color:var(--acc);color:var(--on-acc);font-weight:600}
+.obj{margin-top:10px}
+.obj li{margin:6px 0}
+.diag{background:var(--acc-bg);border-radius:8px;padding:8px 12px;margin-top:8px;font-size:14px}
 #info{position:fixed;left:0;right:0;bottom:0;max-height:62vh;overflow:auto;background:var(--card);border-top:2px solid var(--acc);border-radius:16px 16px 0 0;padding:14px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -6px 24px rgba(0,0,0,.25);z-index:20;transform:translateY(105%);transition:transform .3s}
 #info.pok{transform:none}
 #info .zamk{position:absolute;right:10px;top:8px}
@@ -81,19 +91,20 @@ select.zad{font-size:16px;padding:9px 10px;border:1px solid var(--line);border-r
 
 <div class="card">
   <h1>Zawieszenie Honda CR-V II (2002–2006)</h1>
-  <p class="nota">Lewa strona auta, model 3D. Obracaj palcem, rozbieraj i składaj krok po kroku. Dotknij części, żeby zobaczyć jej opis i wpisać numer. <span id="wersja" style="white-space:nowrap"></span></p>
+  <p class="nota">Lewa strona auta, model 3D. Obracaj palcem, „Jak działa” tłumaczy zasadę i objawy usterek, „Naprawa” prowadzi przez rozbieranie krok po kroku. Dotknij części, żeby zobaczyć jej opis. <span id="wersja" style="white-space:nowrap"></span></p>
   <div class="ostrz"><b>Model poglądowy, nie model fabryczny.</b> Kształty i wymiary są przybliżone. Kroki oznaczone „⚠ sprawdź w aucie” nie są potwierdzone w źródłach. Numery części sprawdzaj w katalogu po numerze VIN, a momenty dokręcania w instrukcji serwisowej.</div>
+  <div class="zakl tryb"><button id="trJak">Jak działa</button><button id="trNapr">Naprawa</button></div>
 </div>
 
 <div class="card">
   <div class="row">
     <div class="zakl"><button id="osP" class="on">Przód</button><button id="osT">Tył</button></div>
-    <select id="zadanie" class="zad" aria-label="Zadanie"></select>
+    <select id="zadanie" class="zad napr" aria-label="Zadanie"></select>
   </div>
   <div class="row" style="margin-top:8px">
     <button class="btn" id="b4wd">Napęd 4×4: tak</button>
     <button class="btn" id="bPod">Podpisy: bieżące</button>
-    <button class="btn" id="bUkr">Zdjęte części: przyciemnione</button>
+    <button class="btn napr" id="bUkr">Zdjęte części: przyciemnione</button>
   </div>
 </div>
 
@@ -108,27 +119,36 @@ select.zad{font-size:16px;padding:9px 10px;border:1px solid var(--line);border-r
   <div class="row" style="margin-top:6px">
     <label class="ug">Ruch zawieszenia<input id="ug3d" type="range" min="-60" max="80" step="1" value="0"></label><span id="ug3dInfo" class="nota" style="min-width:90px"></span>
   </div>
-  <div class="pasek"><i id="pasek"></i></div>
-  <div class="row" style="justify-content:space-between">
+  <div class="pasek napr"><i id="pasek"></i></div>
+  <div class="row napr" style="justify-content:space-between">
     <button class="btn" id="bZloz">◀ Złóż krok</button>
     <span id="licznik" class="nota" style="margin:0"></span>
     <button class="btn main" id="bRozb">Rozbierz krok ▶</button>
   </div>
-  <div class="row" style="margin-top:8px;justify-content:center">
+  <div class="row napr" style="margin-top:8px;justify-content:center">
     <button class="btn" id="bPocz">⏮ Złożone</button>
     <button class="btn" id="bAuto">▶ Odtwórz</button>
     <button class="btn" id="bKon">Rozebrane ⏭</button>
   </div>
 </div>
 
-<div class="card krok" id="krok"></div>
+<div class="card krok napr" id="krok"></div>
 
-<div class="card">
+<div class="card lek jak" id="lekcja"></div>
+
+<div class="card jak">
+  <h2>Objawy i usterki</h2>
+  <p class="nota">Wybierz, co się dzieje z autem. Model podświetli części, które najczęściej to powodują. To typowe przyczyny dla każdego auta, nie diagnoza Twojego.</p>
+  <div class="chipy" id="objawy"></div>
+  <div id="objawOpis"></div>
+</div>
+
+<div class="card napr">
   <h2>Kroki tego zadania</h2>
   <ul class="lista" id="lista"></ul>
 </div>
 
-<div class="card">
+<div class="card napr">
   <h2>Części i numery</h2>
   <p class="nota">Numer wpisany tutaj zostaje w pamięci telefonu. Podpowiedź pod polem pochodzi ze sklepu internetowego i nie jest sprawdzona po VIN. Uwaga: auta z Europy z VIN zaczynającym się od SHS były produkowane w Wielkiej Brytanii i niektóre zamienniki do nich nie pasują.</p>
   <div style="overflow-x:auto"><table class="tabcz" id="tabcz"></table></div>
@@ -140,6 +160,7 @@ select.zad{font-size:16px;padding:9px 10px;border:1px solid var(--line);border-r
   <ul class="nota" style="padding-left:18px">
     <li>Haynes, „2001–2010 Honda Civic and 2002–2011 CR-V front strut removal and installation” oraz „… drive axle replacement” (haynes.com). Strony nie zostały otwarte w całości, użyto fragmentów z wyszukiwarki.</li>
     <li>Cox Motor Parts, „2002–2006 Honda CR-V Suspension Parts” (coxmotorparts.co.uk): osobny amortyzator i sprężyna z tyłu.</li>
+    <li>Opisy działania i objawy usterek w trybie „Jak działa” to ogólna wiedza o zawieszeniach samochodowych, nie dane Hondy.</li>
     <li>Katalogi części Hondy dostępne w sieci (hondapartsnow.com, estore.honda.com, amayama.com): wahacz górny, wahacz wzdłużny, łącznik stabilizatora.</li>
   </ul>
   <p class="nota">Wszystko, czego nie ma w tych źródłach, jest oznaczone „⚠ sprawdź w aucie”.</p>
@@ -149,7 +170,7 @@ select.zad{font-size:16px;padding:9px 10px;border:1px solid var(--line);border-r
 
 <script>
 'use strict';
-const WERSJA='wersja 2 (3D)';
+const WERSJA='wersja 3 (3D, Jak działa)';
 document.getElementById('wersja').textContent='· '+WERSJA;
 
 /* ---------- PRZÓD ---------- */
@@ -380,12 +401,69 @@ PRZOD.czesci.lacznik.num={v:'51321-S5A-003 (lewy przód)',zr:'hondapartsnow.com,
 PRZOD.kol=['stab','lacznik','polos','wahacz','srubaWah','koncowka','zwrotnica','pierscien','lozysko','piasta','nakSworz','sruby','amort','oslona','sprezyna','gniazdo','mocGorne','nakTlocz','nakGorne','przewod','tarcza','nakPol','zacisk','kolo'];
 TYL.kol=['stab','lacznik','polos','wahWzd','wahDolny','srubaWD1','sprezyna','podkl','wahGorny','srubyWG','zwrotnica','srubaWzd','piasta','amort','mocAm','nakAm','srubaAm','srubaWD2','przewod','tarcza','nakPol','zacisk','kolo'];
 
+/* ---------- JAK DZIAŁA: objawy zużycia części (ogólna wiedza, nie dane Hondy) ---------- */
+const DIAG={
+  amort:{ob:'Auto długo buja się po progu, „pływa” przy większej prędkości i mocno nurkuje przy hamowaniu. Olej na obudowie amortyzatora. Opona zużywa się w plamy.',spr:'Mocno dociśnij róg auta i puść. Sprawne zawieszenie wraca i zatrzymuje się po jednym ruchu. Obejrzyj obudowę, czy nie jest mokra od oleju.'},
+  sprezyna:{ob:'Auto stoi niżej z jednej strony. Metaliczny stuk albo zgrzyt na nierównościach, gdy zwój jest pęknięty.',spr:'Zmierz odległość od środka koła do krawędzi nadkola po obu stronach. Obejrzyj zwoje, najczęściej pęka dolny, przy talerzu.'},
+  mocGorne:{ob:'Stuk z góry kolumny przy wjeżdżaniu na krawężnik. Skrzypienie lub przeskakiwanie przy kręceniu kierownicą w miejscu.',spr:'Połóż dłoń na górze kolumny w komorze silnika, a druga osoba niech kręci kierownicą. Wyczujesz przeskakiwanie albo stuk.'},
+  oslona:{ob:'Pęknięta osłona wpuszcza brud na tłoczysko i skraca życie amortyzatora. Rozkruszony odbój daje twarde dobicie na dużych wybojach.',spr:'Obejrzyj osłonę i odbój po zdjęciu koła.'},
+  lacznik:{ob:'Głuchy stuk na drobnych nierównościach, szczególnie na kostce brukowej i przy wolnej jeździe.',spr:'Na podniesionym aucie poruszaj łącznikiem ręką albo łyżką. Nie może mieć luzu ani stukać.'},
+  stab:{ob:'Zużyte tuleje stabilizatora stukają i skrzypią. Gdy łącznik jest urwany, auto mocno przechyla się w zakrętach.',spr:'Obejrzyj tuleje stabilizatora, czy nie są popękane albo wyrobione.'},
+  wahacz:{ob:'Zużyte tuleje wahacza dają stuk przy ruszaniu i hamowaniu, ściąganie, niepewne prowadzenie i nierówne zużycie opony.',spr:'Podważ wahacz łyżką przy tulejach. Guma nie może być popękana ani pracować z dużym luzem.'},
+  zwrotnica:{ob:'Zużyty sworzeń wahacza stuka na nierównościach i przy hamowaniu. Koło ma luz w pionie.',spr:'Podnieś koło i podważ je od dołu łyżką. Przy sworzniu nie może być luzu w pionie.'},
+  koncowka:{ob:'Luz na kierownicy, stuk przy skręcaniu w miejscu, opona ściera się po krawędzi.',spr:'Podnieś koło, złap je na wysokości godziny 3 i 9 i poruszaj na boki. Luz widać na przegubie końcówki.'},
+  lozysko:{ob:'Szum lub buczenie narastające z prędkością. Dźwięk często zmienia się w łuku. Przy dużym zużyciu koło ma luz.',spr:'Podnieś koło, złap je na godzinie 12 i 6 i poruszaj. Zakręć kołem ręką i posłuchaj, czy nie szumi ani nie chrobocze.'},
+  piasta:{ob:'Szum lub buczenie narastające z prędkością. Dźwięk często zmienia się w łuku. Przy dużym zużyciu koło ma luz.',spr:'Podnieś koło, złap je na godzinie 12 i 6 i poruszaj. Zakręć kołem ręką i posłuchaj, czy nie szumi.'},
+  polos:{ob:'Zużyty przegub zewnętrzny klika przy skręcie połączonym z ruszaniem. Zużyty przegub wewnętrzny daje drgania przy przyspieszaniu. Pęknięta osłona i smar dookoła to pierwszy znak.',spr:'Obejrzyj osłony przegubów. Skręć koła do oporu i powoli ruszaj, słuchając klikania.'},
+  tarcza:{ob:'Bicie kierownicy albo pedału przy hamowaniu, szczególnie z większej prędkości. Wyraźny rant na krawędzi tarczy.',spr:'Zmierz grubość tarczy i porównaj z minimalną grubością wybitą na tarczy.'},
+  zacisk:{ob:'Auto ściąga przy hamowaniu, jedno koło grzeje się bardziej, pisk lub zgrzyt przy hamowaniu, gdy klocki są starte.',spr:'Po jeździe porównaj ręką temperaturę felg. Sprawdź grubość klocków przez szczeliny felgi.'},
+  kolo:{ob:'Nierówne zużycie opony jest śladem problemu w zawieszeniu albo w ustawieniu geometrii.',spr:'Obejrzyj bieżnik na całej szerokości, także od wewnętrznej strony.'},
+  przewod:{ob:'Pęknięty albo napuchnięty przewód hamulcowy: miękki pedał, wyciek płynu. Uszkodzony czujnik ABS: świeci kontrolka ABS.',spr:'Obejrzyj przewód przy kołach skręconych do oporu w obie strony.'},
+  wahGorny:{ob:'Zużyte tuleje: stuki z tyłu i nierówne zużycie tylnych opon, często po wewnętrznej krawędzi.',spr:'Podważ wahacz łyżką przy tulejach i obejrzyj gumę.'},
+  wahDolny:{ob:'Zużyte tuleje: stuki z tyłu, niepewne prowadzenie i nierówne zużycie tylnych opon.',spr:'Podważ wahacz łyżką przy tulejach i obejrzyj gumę.'},
+  wahWzd:{ob:'Zużyta tuleja: stuk przy ruszaniu i hamowaniu, tył auta „myszkuje”.',spr:'Podważ wahacz łyżką przy tulei z przodu i obejrzyj gumę.'},
+};
+const OBJAWY=[
+  {id:'stuk',t:'Stuki na nierównościach',P:['lacznik','stab','zwrotnica','wahacz','mocGorne','amort'],T:['lacznik','stab','wahDolny','wahGorny','wahWzd','amort'],zP:'lacznik',zT:'lacznik',
+    o:'Najczęściej to łączniki stabilizatora, bo są tanie i szybko się zużywają. Gdy stuk jest metaliczny i z góry, podejrzewaj górne mocowanie kolumny.'},
+  {id:'buja',t:'Auto buja się po progu',P:['amort'],T:['amort'],zP:'kolumna',zT:'amort',o:'Sprężyna sama w sobie by bujała. Bujanie przez kilka ruchów oznacza, że amortyzator przestał tłumić. Amortyzatory wymienia się parami na jednej osi.'},
+  {id:'szum',t:'Szum rosnący z prędkością',P:['lozysko'],T:['piasta'],zP:'lozysko',zT:'piasta',o:'Szum łożyska zwykle słychać od około 50 km/h. Często cichnie albo głośnieje w łuku, gdy łożysko jest odciążane albo dociążane.'},
+  {id:'klik',t:'Klikanie przy skręcie i ruszaniu',P:['polos'],T:['polos'],zP:'polos',zT:null,o:'Typowy znak zużytego przegubu zewnętrznego półosi. Zwykle zaczyna się od pękniętej osłony, przez którą ucieka smar i wchodzi piasek.'},
+  {id:'bicie',t:'Bicie kierownicy przy hamowaniu',P:['tarcza','zacisk'],T:['tarcza','zacisk'],zP:'lozysko',zT:'piasta',o:'Najczęściej to nierówna grubość tarczy. Gdy bicie jest też bez hamowania, sprawdź wyważenie kół i luz w zawieszeniu.'},
+  {id:'luz',t:'Luz lub stuk przy kręceniu kierownicą',P:['koncowka','mocGorne','zwrotnica'],T:[],zP:'koncowka',zT:null,o:'Luz na kierownicy to najczęściej końcówka drążka. Skrzypienie przy kręceniu w miejscu to częściej górne mocowanie kolumny.'},
+  {id:'opony',t:'Nierówne zużycie opon, ściąganie',P:['koncowka','wahacz','zwrotnica','kolo'],T:['wahGorny','wahDolny','wahWzd','kolo'],zP:'wahacz',zT:'wahDolny',o:'Po wymianie każdej z tych części trzeba ustawić geometrię kół. Najpierw sprawdź ciśnienie w oponach.'},
+  {id:'krzywo',t:'Auto stoi krzywo',P:['sprezyna'],T:['sprezyna'],zP:'kolumna',zT:'sprezyna',o:'Najczęściej pęknięta sprężyna. Sprężyny też wymienia się parami na jednej osi.'},
+  {id:'przechyl',t:'Duże przechyły w zakrętach',P:['stab','lacznik','amort'],T:['stab','lacznik','amort'],zP:'lacznik',zT:'lacznik',o:'Urwany łącznik wyłącza stabilizator z pracy. Zużyte amortyzatory też pozwalają nadwoziu przechylać się szybciej.'},
+];
+const LEKCJE={
+  P:[
+    {t:'Po co jest zawieszenie',cz:[],ruch:'ug',o:['Zawieszenie łączy koło z nadwoziem i ma trzy zadania. Dźwiga ciężar auta, trzyma koło przy drodze na nierównościach i prowadzi je tak, żeby auto jechało i skręcało przewidywalnie.','Model pokazuje, jak koło ugina się na wyboju. Obróć go palcem i zobacz, które części się ruszają, a które stoją.']},
+    {t:'Sprężyna dźwiga ciężar',cz:['sprezyna','gniazdo'],ruch:'ug',o:['Sprężyna śrubowa niesie ciężar przodu auta. Na wyboju ściska się i oddaje energię, kiedy koło zjeżdża w dół.','Sama sprężyna bujałaby autem długo po każdej nierówności. Dlatego w środku sprężyny jest amortyzator.']},
+    {t:'Amortyzator hamuje bujanie',cz:['amort'],ruch:'ug',przek:true,o:['W środku amortyzatora jest olej i tłoczek z małymi zaworkami, zamocowany na tłoczysku. Gdy zawieszenie pracuje, olej przeciska się przez zaworki i zamienia energię ruchu w ciepło.','Dzięki temu auto po progu uspokaja się po jednym bujnięciu. Przekrój pokazuje olej i tłoczek.']},
+    {t:'Kolumna MacPhersona',cz:['amort','mocGorne','sruby'],ruch:'skret',o:['Z przodu CR-V amortyzator jest też częścią, która prowadzi koło. Dołem jest przykręcony do zwrotnicy, górą do nadwozia przez gumową poduszkę.','Przy skręcie kół cała kolumna obraca się razem ze zwrotnicą. Taki układ jest prosty i zajmuje mało miejsca, dlatego ma go większość aut osobowych.']},
+    {t:'Wahacz dolny i sworzeń',cz:['wahacz','srubaWah','nakSworz'],ruch:'ug',o:['Wahacz trzyma dół koła i przenosi siły przy hamowaniu i ruszaniu. Obraca się w gumowych tulejach przykręconych do sanek.','Ze zwrotnicą łączy go sworzeń kulisty, czyli przegub jak staw biodrowy. Pozwala kołu jednocześnie uginać się i skręcać.']},
+    {t:'Układ kierowniczy',cz:['koncowka','zwrotnica'],ruch:'skret',o:['Przekładnia kierownicza przesuwa drążek, a końcówka drążka popycha ramię zwrotnicy.','Zwrotnica obraca się wokół osi, która biegnie od sworznia wahacza do górnego mocowania kolumny.']},
+    {t:'Stabilizator',cz:['stab','lacznik'],ruch:'ug',o:['Stabilizator to stalowy pręt, który łączy lewe i prawe koło. W zakręcie jedno koło ugina się bardziej, pręt się skręca i zmniejsza przechył nadwozia.','Na prostej drodze, gdy oba koła uginają się razem, stabilizator prawie nie pracuje.']},
+    {t:'Napęd i łożysko koła',cz:['polos','piasta','lozysko'],ruch:'obrot',przek:true,o:['Półoś przenosi napęd ze skrzyni biegów na piastę. Przeguby na jej końcach pozwalają kołu skręcać i uginać się, kiedy jest napędzane.','Piasta kręci się w łożysku osadzonym w zwrotnicy. Przekrój pokazuje kulki łożyska i przegubu.']},
+    {t:'Hamulec',cz:['zacisk','tarcza'],ruch:'obrot',przek:true,o:['Zacisk dociska klocki do tarczy z obu stron. Tarcza kręci się razem z piastą i kołem, więc tarcie zatrzymuje koło.','Tarcza wentylowana ma w środku kanały, przez które przepływa powietrze i chłodzi ją przy hamowaniu.']},
+  ],
+  T:[
+    {t:'Tył: wahacze poprzeczne',cz:['wahGorny','wahDolny','wahWzd'],ruch:'ug',o:['Z tyłu koło prowadzą wahacz górny i dolny oraz wahacz wzdłużny. Każde koło pracuje niezależnie od drugiego.','Wahacze o różnej długości utrzymują koło blisko pionu, gdy się ugina. Dzięki temu opona dobrze trzyma się drogi. Ułożenie wahaczy na modelu jest przybliżone.']},
+    {t:'Osobna sprężyna i amortyzator',cz:['sprezyna','amort'],ruch:'ug',przek:true,o:['Z tyłu CR-V sprężyna i amortyzator są osobnymi częściami. Sprężyna dźwiga ciężar, amortyzator tłumi bujanie.','Na modelu sprężyna stoi na wahaczu dolnym, a amortyzator idzie skośnie do nadwozia. To ułożenie jest przybliżone, ⚠ sprawdź w aucie.']},
+    {t:'Wahacz wzdłużny',cz:['wahWzd'],ruch:'ug',o:['Wahacz wzdłużny łączy zwrotnicę z nadwoziem przed kołem. Przenosi siły przy hamowaniu i ruszaniu, a jego tuleja tłumi drgania od drogi.']},
+    {t:'Stabilizator tylny',cz:['stab','lacznik'],ruch:'ug',o:['Działa jak z przodu: w zakręcie skręca się i zmniejsza przechył nadwozia.']},
+    {t:'Napęd 4×4',cz:['polos','piasta'],ruch:'obrot',przek:true,w4:1,o:['W wersji 4×4 tylne koła napędza półoś z tylnego mechanizmu różnicowego.','Napęd tyłu dołącza się sam, gdy przednie koła zaczynają buksować. ⚠ szczegóły działania sprawdź w instrukcji auta.']},
+    {t:'Hamulec tylny',cz:['zacisk','tarcza'],ruch:'obrot',o:['Działa jak z przodu: zacisk dociska klocki do tarczy kręcącej się z kołem.']},
+  ],
+};
+
 /* ---------- stan i zapis ---------- */
 const KLUCZ='zawieszenie-crv2';
 let zap={};try{zap=JSON.parse(localStorage.getItem(KLUCZ))||{};}catch(e){zap={};}
 zap.num=zap.num||{};zap.mom=zap.mom||{};zap.not=zap.not||{};
 if(zap.w4===undefined)zap.w4=true;
 const zapisz=()=>{try{localStorage.setItem(KLUCZ,JSON.stringify(zap));}catch(e){}};
+let tryb=zap.tryb==='napr'?'napr':'jak', lekNr=0, objaw=null, animuj=true;
 let OS=zap.os==='T'?TYL:PRZOD, zad=null, k=0, ostatni=null, kier=0, auto=null, wybrana=null, podpisy=zap.pod||'biez', ukryj=!!zap.ukr;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -400,7 +478,7 @@ function rysujStan(){
   $('pasek').style.width=(kroki.length?100*k/kroki.length:0)+'%';
   $('licznik').textContent=`krok ${k} z ${kroki.length}`;
   $('bZloz').disabled=k===0;$('bRozb').disabled=k>=kroki.length;
-  rysujKrok(kroki);rysujListe(kroki);
+  rysujKrok(kroki);rysujListe(kroki);rysujJak();
   if(window.W3)W3.odswiez();
 }
 
@@ -437,6 +515,7 @@ function pokazCzesc(id){wybrana=id;const c=OS.czesci[id],kl=kodOs()+'.'+id;
   const gdzie=OS.kroki.filter(s=>s.cz.includes(id)).map(s=>s.t);
   $('infoTresc').innerHTML=`<h2 style="padding-right:48px">${esc(c.n)}</h2><p>${esc(c.d)}</p>
     ${c.uw?`<div class="ostrz">${esc(c.uw)}</div>`:''}
+    ${DIAG[id]?`<div class="diag"><b>Objawy zużycia:</b> ${esc(DIAG[id].ob)}<br><b>Jak sprawdzić:</b> ${esc(DIAG[id].spr)}</div>`:''}
     ${gdzie.length?`<p class="nota">Zdejmowana w kroku: ${esc(gdzie.join(', '))}.</p>`:''}
     <label>Numer części (Twój, sprawdzony)<input data-num="${kl}" value="${esc(zap.num[kl]||'')}" placeholder="np. z katalogu po VIN" autocomplete="off"></label>
     ${c.num?`<p class="podp">Podpowiedź: ${esc(c.num.v)}. Źródło: ${esc(c.num.zr)}. Niesprawdzone po VIN.</p>`:`<p class="podp">Brak podpowiedzi: sprawdź w katalogu po VIN.</p>`}
@@ -445,6 +524,38 @@ function pokazCzesc(id){wybrana=id;const c=OS.czesci[id],kl=kodOs()+'.'+id;
 }
 function zamknijInfo(){$('info').classList.remove('pok');wybrana=null;rysujStan();rysujTabele();}
 
+/* ---------- tryb Jak działa ---------- */
+const lekcje=()=>LEKCJE[kodOs()].filter(l=>!l.w4||zap.w4);
+function podswietl(){if(tryb!=='jak')return null;if(objaw){const o=OBJAWY.find(x=>x.id===objaw);return o?o[kodOs()].filter(id=>OS.czesci[id]&&czWidoczne(id)):[];}
+  const l=lekcje()[lekNr];return l?l.cz:[];}
+function ruch3d(){if(tryb!=='jak'||objaw||!animuj)return null;const l=lekcje()[lekNr];return l?l.ruch:null;}
+function rysujJak(){if(tryb!=='jak')return;const L=lekcje();lekNr=Math.min(lekNr,L.length-1);const l=L[lekNr];
+  $('lekcja').innerHTML=`<div class="kier" style="font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--acc)">${esc(OS.nazwa)} · lekcja ${lekNr+1} z ${L.length}</div>
+    <h3>${esc(l.t)}</h3>${l.o.map(x=>`<p>${esc(x)}</p>`).join('')}
+    ${l.cz.length?`<p class="podp">Podświetlone: ${l.cz.map(id=>`<a href="#" data-cz="${id}">${esc(OS.czesci[id].n)}</a>`).join(', ')}</p>`:''}
+    <div class="row" style="justify-content:space-between;margin-top:8px"><button class="btn" id="lPrev" ${lekNr?'':'disabled'}>◀ Poprzednia</button>
+      <button class="btn${animuj?' on':''}" id="lRuch">Ruch: ${animuj?'wł.':'wył.'}</button><button class="btn main" id="lNext" ${lekNr<L.length-1?'':'disabled'}>Następna ▶</button></div>
+    <div class="chipy">${L.map((x,i)=>`<button class="chip${i===lekNr?' on':''}" data-lek="${i}">${i+1}. ${esc(x.t)}</button>`).join('')}</div>`;
+  $('objawy').innerHTML=OBJAWY.filter(o=>o[kodOs()].length).map(o=>`<button class="chip${objaw===o.id?' on':''}" data-obj="${o.id}">${esc(o.t)}</button>`).join('');
+  const o=OBJAWY.find(x=>x.id===objaw);
+  if(!o||!o[kodOs()].length){$('objawOpis').innerHTML='';return;}
+  const z=o['z'+kodOs()],zad0=z&&OS.zadania.find(x=>x.id===z);
+  $('objawOpis').innerHTML=`<div class="obj"><p>${esc(o.o)}</p><p class="podp">Podejrzane części, od najczęstszej:</p><ol>${podswietl().map(id=>`<li><a href="#" data-cz="${id}">${esc(OS.czesci[id].n)}</a>${DIAG[id]?`<br><span class="podp">Jak sprawdzić: ${esc(DIAG[id].spr)}</span>`:''}</li>`).join('')}</ol>
+    ${zad0?`<button class="btn main" data-napr="${zad0.id}">Naprawa: ${esc(zad0.n)} ▶</button>`:''}</div>`;
+}
+function ustawLekcje(){if(window.W3)W3.lekcja({ruch:ruch3d(),przek:tryb==='jak'&&!objaw?!!(lekcje()[lekNr]||{}).przek:null});}
+function ustawTryb(t){stopAuto();tryb=t;zap.tryb=t;zapisz();document.body.classList.toggle('tJak',t==='jak');document.body.classList.toggle('tNapr',t!=='jak');
+  $('trJak').classList.toggle('on',t==='jak');$('trNapr').classList.toggle('on',t!=='jak');
+  k=0;ostatni=null;if(t!=='jak')objaw=null;rysujStan();ustawLekcje();}
+$('trJak').onclick=()=>ustawTryb('jak');$('trNapr').onclick=()=>ustawTryb('napr');
+document.addEventListener('click',e=>{const b=e.target.closest('[data-lek],[data-obj],[data-napr],#lPrev,#lNext,#lRuch');if(!b)return;
+  if(b.id==='lPrev')lekNr=Math.max(0,lekNr-1);else if(b.id==='lNext')lekNr++;else if(b.id==='lRuch')animuj=!animuj;
+  else if(b.dataset.lek!==undefined){lekNr=+b.dataset.lek;objaw=null;}
+  else if(b.dataset.obj){objaw=objaw===b.dataset.obj?null:b.dataset.obj;}
+  else if(b.dataset.napr){zad=b.dataset.napr;ustawTryb('napr');$('zadanie').value=zad;rysujStan();$('widok3d').scrollIntoView({behavior:'smooth',block:'start'});return;}
+  if(b.id==='lPrev'||b.id==='lNext'||b.dataset.lek!==undefined)objaw=null;
+  rysujStan();ustawLekcje();});
+
 /* ---------- sterowanie ---------- */
 function krokNaprzod(){const kr=krokiZad();if(k>=kr.length)return false;ostatni=kr[k];kier=1;k++;rysujStan();return true;}
 function krokWstecz(){const kr=krokiZad();if(k<=0)return false;k--;ostatni=kr[k];kier=-1;rysujStan();return true;}
@@ -452,7 +563,7 @@ function stopAuto(){if(auto){clearInterval(auto);auto=null;$('bAuto').textConten
 function ustawOs(o){stopAuto();OS=o;zap.os=kodOs();zapisz();k=0;ostatni=null;wybrana=null;$('info').classList.remove('pok');
   $('osP').classList.toggle('on',o===PRZOD);$('osT').classList.toggle('on',o===TYL);
   $('zadanie').innerHTML=o.zadania.map(z=>`<option value="${z.id}">${esc(z.n)}</option>`).join('');zad=o.zadania[0].id;$('zadanie').value=zad;
-  if(window.W3)W3.przebuduj();rysujTabele();rysujStan();}
+  lekNr=0;objaw=null;if(window.W3)W3.przebuduj();rysujTabele();rysujStan();ustawLekcje();}
 
 $('osP').onclick=()=>ustawOs(PRZOD);$('osT').onclick=()=>ustawOs(TYL);
 $('zadanie').onchange=e=>{stopAuto();zad=e.target.value;k=0;ostatni=null;rysujStan();};
@@ -485,13 +596,14 @@ $('bKopiuj').onclick=async()=>{
   catch(e){$('kopInfo').textContent='Nie udało się skopiować. Zaznacz tekst ręcznie.';prompt('Lista części:',txt);}
   setTimeout(()=>$('kopInfo').textContent='',3000);};
 
+document.body.classList.add(tryb==='jak'?'tJak':'tNapr');$('trJak').classList.toggle('on',tryb==='jak');$('trNapr').classList.toggle('on',tryb!=='jak');
 opis4();opisPod();opisUkr();
 window.ZAW={
-  stan:()=>({os:kodOs(),kroki:krokiZad(),k,ostatni,wybrana,ukryj,podpisy,w4:zap.w4}),
+  stan:()=>({os:kodOs(),kroki:krokiZad(),k,ostatni,wybrana,ukryj,podpisy,w4:zap.w4,tryb,pods:podswietl()}),
   czesci2d:()=>OS.czesci,
   pokazCzesc,
   bez3d(){$('widok3d').classList.add('hid');$('brak3d').classList.remove('hid');},
-  gotowe3d(){W3.pokaz(true);},
+  gotowe3d(){W3.pokaz(true);ustawLekcje();},
 };
 ustawOs(OS);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
