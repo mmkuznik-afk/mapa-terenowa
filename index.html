@@ -189,6 +189,18 @@ button,select,input,textarea{font:inherit;color:inherit}
 @media (prefers-color-scheme:dark){.pd-p.pd-ok{color:#97C459}}
 .rokpoz{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .rokpoz span{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:13px}
+.ark[data-panel=karta]{max-height:var(--wys,46dvh)}
+.ark[data-panel=karta] .uchwyt{touch-action:none;width:84px;height:24px;margin:0 auto;background:linear-gradient(#8aa6a6,#8aa6a6) center/50px 5px no-repeat}
+.ark[data-panel=karta].maly{max-height:30dvh;overflow:hidden}
+.ark[data-panel=karta].maly #arkT>:not(h2):not(.pd):not(h2+div.op){display:none!important}
+.ark[data-panel=karta].maly h2{font-size:17px;margin:0}
+.ark[data-panel=karta].maly .pd{margin:4px 0;padding:3px 8px}
+.ark[data-panel=karta].maly .pd-g{font-size:13px}
+.ark[data-panel=karta].maly .pd-g .op,.ark[data-panel=karta].maly .pd-l .op,.ark[data-panel=karta].maly .pd-l br{display:none}
+.ark[data-panel=karta].maly .pd-l{align-items:baseline;margin-top:0}
+.ark[data-panel=karta].maly .pd-n{font-size:19px}
+.ark[data-panel=karta].maly .pd-j{font-size:14px}
+.ark[data-panel=karta].maly .pd-p{font-size:20px}
 /* panel zabiegów */
 .dz{margin:14px 0 4px;display:flex;align-items:center;gap:8px}
 .dz b{font-size:14px}
@@ -675,7 +687,13 @@ let KARTA = null, ARK = '';
 const LS = 'mapaTeren.v1';
 function zapiszUst(){ try { localStorage.setItem(LS, JSON.stringify({rok:ST.rok, cz:[...ST.cz.keys()], status:ST.status, pk:ST.pk, gr:ST.gr, grNr:ST.grNr, moje:ST.moje, bud:ST.bud, zew:ST.zew, szk:[...ST.szk], pz:[...ST.pz]})); } catch (e) {} }
 function wczytajUst(){ try { return JSON.parse(localStorage.getItem(LS) || 'null'); } catch (e) { return null; } }
-function kolorCz(cz){ return PALETA[ST.cz.get(cz) % PALETA.length]; }
+// 30.12: łagodne, bez czerwieni (leśniczy: „bardziej łagodniejsze, ale nie ciemne”)
+const KOL_CZ = {TWP:'#f5c58a', TPP:'#93bcec', IB:'#bda6e6', IIA:'#8ed3a0', IIIA:'#7fd8d2', CP:'#ecd96f', CW:'#dca8df', PIEL:'#c9df7e',
+  'MA-PORZ':'#b4b68c', 'ODN-GLEB':'#cfab8a', 'NAT-WPG':'#66c6a0', 'ODN-POR':'#a8c8d8', POPR:'#6fb2c6', 'O-PROGNŚ':'#e8b0d0', 'O-PROGNF':'#f2d999',
+  'O-PROGND':'#d2c6ee', 'O-GRODZN':'#addfb2', 'O-GRODZS':'#a5a9de', 'O-GRODZR':'#a9cd72', 'O-ZGRYZD':'#d9b078', 'O-REMIZSR':'#5fbda0',
+  'P-PORZ':'#c6bbad', 'P-PASYS':'#bdd1a2', 'OP-BUDKIS':'#c3a7bb'};
+const KOL_INNE = Object.values(KOL_CZ).slice(8);   // czynność spoza listy: kolor wyliczony z jej kodu, więc też zawsze ten sam
+function kolorCz(cz){ if (KOL_CZ[cz]) return KOL_CZ[cz]; let h = 0; for (const c of cz) h = (h * 31 + c.codePointAt(0)) >>> 0; return KOL_INNE[h % KOL_INNE.length]; }
 
 // ---- WGS84 → PL-1992 (EPSG:2180): odwzorowanie Gaussa-Krügera, szereg Krügera do n^4 (dokładność poniżej mm) ----
 function do1992(lat, lon){
@@ -1003,7 +1021,16 @@ function wyczysc(){ ST.cz.clear(); koloruj(); zapiszUst(); panelZabiegi(); }
 function otworzArk(rodzaj, html){
   if (rodzaj !== 'budka' && BUDW){ BUDW = null; rysujBud(); }
   ARK = rodzaj; document.getElementById('arkT').innerHTML = html;
-  const a = document.getElementById('ark'); a.classList.add('on'); a.scrollTop = 0;
+  const a = document.getElementById('ark'); a.dataset.panel=rodzaj;
+  const u=a.querySelector('.uchwyt');
+  if(rodzaj==='karta' && innerWidth<900){
+    // 30.12: karta otwiera się mała, żeby nie zasłaniała mapy; dotknięcie karty albo pociągnięcie uchwytu rozwija
+    const levels=[22,46,82];let i=KPOZ,y=0;
+    const set=j=>{i=KPOZ=Math.max(0,Math.min(2,j));a.style.setProperty('--wys',levels[i]+'dvh');a.classList.toggle('maly',!i)};
+    set(i); a.onclick=e=>{if(a.classList.contains('maly')&&!e.target.closest('button,.uchwyt,input,a'))set(1)}; u.onclick=null;u.onpointerdown=e=>{y=e.clientY;u.setPointerCapture(e.pointerId)};
+    u.onpointerup=e=>{const dy=e.clientY-y;set(Math.abs(dy)<10?(i+1)%3:i-Math.sign(dy))};
+  }else{u.onclick=zamknijArk;u.onpointerdown=u.onpointerup=null;a.onclick=null;a.classList.remove('maly')}
+  a.classList.add('on'); a.scrollTop = 0;
 }
 function zamknijArk(){
   if (BUDW){ BUDW = null; rysujBud(); }
@@ -1081,7 +1108,8 @@ function panelInfo(kom){
 
 // ---- karta wydzielenia ----------------------------------------------------------------------
 let OBR = null;   // wydzielenie z samą obwódką (pierwsze dotknięcie), bez karty
-function otworzKarte(k){ if (KARTA !== k) NOTED = null; OBR = null; KARTA = k; PUNKT = null; WYBM = null; OBW = null; podswietl(null); const wyb = document.getElementById('grWyb'); if (wyb) wyb.setAttribute('d', ''); rysujKarte(); rysujSel(); }
+let KPOZ = 0;   // wysokość karty: 0 mała, 1 pół, 2 duża
+function otworzKarte(k){ if (KARTA !== k){ NOTED = null; KPOZ = 0; } OBR = null; KARTA = k; PUNKT = null; WYBM = null; OBW = null; podswietl(null); const wyb = document.getElementById('grWyb'); if (wyb) wyb.setAttribute('d', ''); rysujKarte(); rysujSel(); }
 function rysujKarte(){
   const k = KARTA; if (!k) return;
   const f = G.W.get(k), pr = M.poz.filter(p => p.adr === k && p.rok === ST.rok).sort((a, b) => nat(a.cz, b.cz));
@@ -1154,7 +1182,7 @@ function zoomW(fk, px, py){
   ustawWidok();
 }
 function zoomKrok(fk){ V.m = ogr(V.m * fk); ustawWidok(); }
-function dopasuj(bb, zapas = 1.08){
+function dopasuj(bb, zapas = 1.08){ GPS.wroc = false;
   if (!bb || !isFinite(bb[0])) return;
   const r = rozmiar(), w = Math.max(bb[2] - bb[0], 40), h = Math.max(bb[3] - bb[1], 40);
   V.cx = (bb[0] + bb[2]) / 2; V.cy = (bb[1] + bb[3]) / 2;
@@ -1170,7 +1198,7 @@ function podepnijMape(){
   const ndRusz = (x, y) => nd.b ? budPrzenies(x, y) : nd.pk ? pkPrzenies(x, y) : notPrzenies(x, y);
   km.addEventListener('wheel', e => { e.preventDefault(); zoomW(e.deltaY < 0 ? 1 / 1.2 : 1.2, e.clientX, e.clientY); }, {passive:false});
   const startDrag = (x, y) => { drag = {x, y, cx:V.cx, cy:V.cy, ruch:false}; };
-  km.addEventListener('pointerdown', e => {
+  km.addEventListener('pointerdown', e => { clearTimeout(POWROT);
     e.preventDefault();
     if (nd && nd.on) return;   // 22.11: w trakcie przeciągania drugi dotyk (kciuk, dłoń) jest pomijany — wcześniej przerywał chwyt i dalej jechała mapa
     km.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]);
@@ -1203,12 +1231,12 @@ function podepnijMape(){
       if (d < 10) return;
       V.m = ogr(pinch.m * pinch.d / d);
       V.cx = pinch.w[0] - (mx - r.l - r.w / 2) * V.m; V.cy = pinch.w[1] + (my - r.t - r.h / 2) * V.m;
-      if (GPS.sledz){ GPS.sledz = false; odswiezGpsBtn(); }
+      if (GPS.sledz && GPS.p){ V.cx = GPS.p.x; V.cy = GPS.p.y; }   // 30.12: przybliżanie nie wyłącza śledzenia
       ustawWidok();
     } else if (drag){
       if (!drag.ruch && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 8) return;
       drag.ruch = true;
-      if (GPS.sledz){ GPS.sledz = false; odswiezGpsBtn(); }
+      if (GPS.sledz){ GPS.sledz = false; GPS.wroc = true; odswiezGpsBtn(); }
       V.cx = drag.cx - (e.clientX - drag.x) * V.m; V.cy = drag.cy + (e.clientY - drag.y) * V.m;
       ustawWidok();
     }
@@ -1222,7 +1250,7 @@ function podepnijMape(){
     pts.delete(e.pointerId);
     if (pts.size < 2) pinch = null;
     if (pts.size === 1){ const [p] = [...pts.values()]; startDrag(p[0], p[1]); drag.ruch = true; }
-    if (!pts.size) drag = null;
+    if (!pts.size){ drag = null; if (GPS.wroc) planujPowrot(); }
   };
   km.addEventListener('pointerup', koniec); km.addEventListener('pointercancel', koniec);
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && e.target.tagName !== 'INPUT') zamknijArk(); });
@@ -1287,6 +1315,9 @@ function rysujPunkt(){
 // przycisk 📍: wyłączony → śledzi (mapa jedzie za Tobą) → po przesunięciu mapy ręcznie tylko pokazuje kropkę;
 // dotknięcie przy śledzeniu wyłącza GPS, przy samej kropce wraca do śledzenia
 let WL = null;
+// 30.12: po przesunięciu mapy palcem śledzenie wraca samo po 10 s spokoju; czeka, gdy otwarta karta lub pomiar
+let POWROT = null;
+function planujPowrot(){ clearTimeout(POWROT); POWROT = setTimeout(() => { if (!GPS.wroc || GPS.id == null || GPS.sledz || !GPS.p) return; if (ARK || MI.on){ planujPowrot(); return; } GPS.wroc = false; GPS.sledz = true; V.cx = GPS.p.x; V.cy = GPS.p.y; ustawWidok(); odswiezGpsBtn(); }, 10000); }
 async function trzymajEkran(){ try { if (navigator.wakeLock) WL = await navigator.wakeLock.request('screen'); } catch (e) {} }
 function puscEkran(){ try { if (WL) WL.release(); } catch (e) {} WL = null; }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && GPS.id != null) trzymajEkran(); });
@@ -1299,7 +1330,7 @@ function gpsPrzelacz(){
     if (MI.slad){ MI.slad = false; rysujMier(); }
     puscEkran(); rysujGps(); rysujCel(); pokazGdzie(''); odswiezGpsBtn(); return;
   }
-  GPS.sledz = true;
+  GPS.sledz = true; GPS.wroc = false;
   if (GPS.id == null){
     pokazGdzie('📍 Szukam sygnału GPS…');
     GPS.id = navigator.geolocation.watchPosition(nowaPozycja, bladGps, {enableHighAccuracy:true, maximumAge:3000, timeout:30000});
@@ -2152,7 +2183,7 @@ function sekcjaNot(k){
 }
 function notFokus(){ setTimeout(() => { const t = document.getElementById('notTxt'); if (!t) return; t.scrollIntoView({block:'center'}); t.focus(); t.setSelectionRange(t.value.length, t.value.length); }, 60); }
 // przewija kartę do notatek, zostawiając nad nimi adres wydzielenia (h2)
-function doNotatek(){ setTimeout(() => { const a = document.getElementById('ark'), e = document.getElementById('kt-not'), h = a && a.querySelector('h2'); if (a && e) a.scrollTo({top:Math.max(0, a.scrollTop + e.getBoundingClientRect().top - a.getBoundingClientRect().top - (h ? h.offsetHeight + 22 : 48)), behavior:'smooth'}); }, 230); }
+function doNotatek(){ if (KARTA && !KPOZ){ KPOZ = 1; rysujKarte(); } setTimeout(() => { const a = document.getElementById('ark'), e = document.getElementById('kt-not'), h = a && a.querySelector('h2'); if (a && e) a.scrollTo({top:Math.max(0, a.scrollTop + e.getBoundingClientRect().top - a.getBoundingClientRect().top - (h ? h.offsetHeight + 22 : 48)), behavior:'smooth'}); }, 230); }
 async function notZapisz(k){
   const s = ((document.getElementById('notTxt') || {}).value || '').trim(), id = NOTED; NOTED = null;
   if (s) try { await zmienNot(() => { const n = NOT.find(q => q.id === id); if (n){ if (n.t !== s){ n.t = s; n.z = dzis(); } } else NOT.push({id:'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), k, t:s, d:dzis()}); }); }
